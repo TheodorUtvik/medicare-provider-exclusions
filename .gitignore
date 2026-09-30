@@ -5,6 +5,7 @@ __pycache__/
 
 # Large downloads, fetched by the notebooks. Provenance (URL, date, size, SHA-256) is in the committed *.meta.json.
 data/raw/*.csv
+data/raw/*.part
 data/processed/
 
 # LaTeX build output and the Overleaf upload bundle

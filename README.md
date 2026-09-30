@@ -6,8 +6,9 @@ Predict which providers billing US Medicare (doctors, therapists, labs) will be 
 within the next three years, from how they bill Medicare today. Binary classification, one row per
 provider per billing year. Classical ML only (scikit-learn). Scope approved by the lecturer 2026-09-25.
 
-An earlier idea, Kommune Debt Watch (Norwegian household debt from SSB), was explored in
-`01_explore.ipynb` and dropped because "same as last year" left too little for a model to add.
+An earlier idea, Kommune Debt Watch (Norwegian household debt from SSB), was explored and dropped
+because "same as last year" left too little for a model to add. Its notebook and SSB data were removed
+on 2026-09-30 and are in the git history (commit `8e39ac5`).
 
 Project notes, decisions and the course wiki live in the Obsidian vault
 (`~/Desktop/bi/bi-vault/Predictive Modelling/`), not here. This repo holds code and cached data only.
@@ -28,23 +29,28 @@ Open notebooks with the **Python 3.12 (predictive-modelling)** kernel.
 
 | Path | What |
 |---|---|
-| `02_medicare_fraud_explore.ipynb` | Exploration of the OIG exclusion list (labels) and CMS 2023 Part B billing (features), joined on NPI, plus positives per billing year 2013–2023. No models. |
-| `01_explore.ipynb` | Dropped idea: exploration of SSB 08781 (household debt) and 06035 (house prices). No models. |
+| `01_medicare_fraud_explore.ipynb` | Exploration of the OIG exclusion list (labels) and CMS 2023 Part B billing (features), joined on NPI, plus positives per billing year 2013–2023. No models. |
+| `src/medfraud/` | Code shared by the notebooks. `data.py`: download with provenance, CMS URLs per billing year, conversion to Parquet. |
 | `report/` | LaTeX source of the report (`main.tex`, `sections/`, `references.bib`). Text is edited in Overleaf; `figures/` and `tables/` are written by the notebooks and not edited by hand. |
-| `data/raw/*.csv` | Large downloads for notebook 02 (~510 MB), **not in git**. The notebook downloads them on first run. Each has a committed `.meta.json` with URL, download time, size and SHA-256. |
+| `data/raw/*.csv` | Large downloads (LEIE, CMS Part B 2013–2023, ~5 GB), **not in git**. Fetched on first use by `medfraud.data` (or notebook 01). Each has a committed `.meta.json` with URL, download time, size, SHA-256 and the server's Last-Modified. |
+| `data/processed/*.parquet` | Parquet copies of the CMS files (all columns), **not in git**, rebuilt from the raw CSVs. Each `.parquet.meta.json` records the SHA-256 of the CSV it came from. |
 | `data/raw/cms_partb_leie_npi_lookup.json` | Cached CMS API answer: which excluded NPIs billed Part B in each year 2013–2023. Tied to the exclusion-list snapshot by SHA-256. |
-| `data/raw/ssb_*` | Cached SSB API responses for notebook 01, with the exact query used for each. |
 
 ## Data sources
 
 | Source | Dataset | Used for |
 |---|---|---|
 | HHS Office of Inspector General | [LEIE, `UPDATED.csv`](https://oig.hhs.gov/exclusions/exclusions_list.asp) | Labels: providers excluded from federal health programs, with reason and date. Replaced monthly |
-| CMS | [Medicare Physician & Other Practitioners, by Provider](https://data.cms.gov/provider-summary-by-type-of-service/medicare-physician-other-practitioners/medicare-physician-other-practitioners-by-provider), 2013–2023 | Features: Part B billing per provider (NPI) and year. 2023 file downloaded; other years via the CMS data API |
-| Statistics Norway (SSB) | [08781](https://data.ssb.no/api/v0/en/table/08781), [06035](https://data.ssb.no/api/v0/en/table/06035) | Notebook 01 only (dropped idea) |
+| CMS | [Medicare Physician & Other Practitioners, by Provider](https://data.cms.gov/provider-summary-by-type-of-service/medicare-physician-other-practitioners/medicare-physician-other-practitioners-by-provider), 2013–2023 | Features: Part B billing per provider (NPI) and year, one CSV per billing year |
 
-LEIE and CMS data are US government public data, free to use. They were downloaded 2026-09-24
-(LEIE version last modified 2026-09-10). SSB data is published under CC BY 4.0, fetched 2026-09-23.
+LEIE and CMS data are US government public data, free to use. LEIE and the 2023 CMS file were downloaded
+2026-09-24 (LEIE version last modified 2026-09-10), CMS 2013–2022 on 2026-09-30.
+
+To download and convert the CMS files for billing years 2013–2023:
+
+```bash
+PYTHONPATH=src .venv/bin/python -m medfraud.data 2013 2023
+```
 
 Reproducibility: pinned direct dependencies in `requirements.txt`, fixed seed (`SEED = 42`),
 cached raw data with provenance files.
