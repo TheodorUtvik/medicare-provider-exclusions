@@ -30,6 +30,7 @@ Open notebooks with the **Python 3.12 (predictive-modelling)** kernel.
 | Path | What |
 |---|---|
 | `01_medicare_fraud_explore.ipynb` | Exploration of the OIG exclusion list (labels) and CMS 2023 Part B billing (features), joined on NPI, plus positives per billing year 2013–2023. No models. |
+| `GLOSSARY.md` | Every term, abbreviation and data column in plain language (NPI, LEIE, HCPCS, the 81 CMS columns, the LEIE columns). Same file as the wiki's `glossary.md`. |
 | `src/medfraud/` | Code shared by the notebooks. `data.py`: download with provenance, CMS URLs per billing year, conversion to Parquet. |
 | `report/` | LaTeX source of the report (`main.tex`, `sections/`, `references.bib`). Text is edited in Overleaf; `figures/` and `tables/` are written by the notebooks and not edited by hand. |
 | `data/raw/*.csv` | Large downloads (LEIE, CMS Part B 2013–2023, ~5 GB), **not in git**. Fetched on first use by `medfraud.data` (or notebook 01). Each has a committed `.meta.json` with URL, download time, size, SHA-256 and the server's Last-Modified. |
