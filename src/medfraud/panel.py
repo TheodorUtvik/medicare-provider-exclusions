@@ -6,6 +6,8 @@ Every design choice here was decided by Theodor on 2026-10-11 and is logged in t
 - providers excluded before or during the billing year are dropped;
 - labels come from NPI matches only (no name matching);
 - provider names, street addresses, city, ZIP code and credentials are dropped;
+- provider types renamed by CMS in 2016 are mapped to one name (PROVIDER_TYPE_RENAMES; a data fix, not a
+  decision);
 - validation: rolling origin, expanding training window from 2013, gap = window, dev test years 2018-2020,
   lockbox 2021-2022.
 
@@ -45,6 +47,39 @@ CATEGORY_COLUMNS = [
     "Rndrng_Prvdr_Ent_Cd", "Rndrng_Prvdr_State_Abrvtn", "Rndrng_Prvdr_Cntry", "Rndrng_Prvdr_Type",
     "Rndrng_Prvdr_Mdcr_Prtcptg_Ind", "Drug_Sprsn_Ind", "Med_Sprsn_Ind",
 ]
+# CMS renamed provider types in 2016 (one in 2017). Old name -> the name used from 2016 on, so the same
+# specialty has one name in every year. Matched by name and by the yearly counts continuing across the
+# switch (notebook 02, section 1c). Genuinely new specialties (e.g. Hospitalist, 2017) are not mapped.
+PROVIDER_TYPE_RENAMES = {
+    "Allergy/Immunology": "Allergy/ Immunology",
+    "Ambulance Service Supplier": "Ambulance Service Provider",
+    "Anesthesiologist Assistants": "Anesthesiology Assistant",
+    "Audiologist (billing independently)": "Audiologist",
+    "CRNA": "Certified Registered Nurse Anesthetist (CRNA)",
+    "Cardiac Electrophysiology": "Clinical Cardiac Electrophysiology",
+    "Clinical Cardiatric Electrophysiology": "Clinical Cardiac Electrophysiology",
+    "Cardiovascular Disease (Cardiology)": "Cardiology",
+    "Clinical Psychologist": "Psychologist, Clinical",
+    "Psychologist (billing independently)": "Psychologist, Clinical",
+    "Colorectal Surgery (formerly proctology)": "Colorectal Surgery (Proctology)",
+    "Gynecological/Oncology": "Gynecological Oncology",
+    "Hematology/Oncology": "Hematology-Oncology",
+    "Independent Diagnostic Testing Facility": "Independent Diagnostic Testing Facility (IDTF)",
+    "Mammographic Screening Center": "Mammography Center",
+    "Mass Immunization Roster Biller": "Mass Immunizer Roster Biller",
+    "Multispecialty Clinic/Group Practice": "Clinic or Group Practice",
+    "Obstetrics/Gynecology": "Obstetrics & Gynecology",
+    "Occupational therapist": "Occupational Therapist in Private Practice",
+    "Oral Surgery (Dentists only)": "Oral Surgery (Dentist only)",
+    "Oral Surgery (dentists only)": "Oral Surgery (Dentist only)",
+    "Physical Therapist": "Physical Therapist in Private Practice",
+    "Portable X-ray": "Portable X-Ray Supplier",
+    "Public Health Welfare Agency": "Public Health or Welfare Agency",
+    "Radiation Therapy": "Radiation Therapy Center",
+    "Registered Dietician/Nutrition Professional": "Registered Dietitian or Nutrition Professional",
+    "Unknown Physician Specialty Code": "Undefined Physician type",
+    "Unknown Supplier/Provider": "Unknown Supplier/Provider Specialty",
+}
 # Columns that hold the answer. Never use them as features.
 LABEL_COLUMNS = ["y_fraud", "y_any", "fraud_excl_year", "any_excl_year"]
 
@@ -79,6 +114,7 @@ def build_panel(years=PANEL_YEARS):
         path = PROCESSED_DIR / f"cms_partb_by_provider_{t}.parquet"
         keep = [c for c in pq.read_schema(path).names if c not in PERSONAL_COLUMNS + REDUNDANT_COLUMNS]
         df = pd.read_parquet(path, columns=keep)
+        df["Rndrng_Prvdr_Type"] = df["Rndrng_Prvdr_Type"].replace(PROVIDER_TYPE_RENAMES)
         df = df.join(excl, on="Rndrng_NPI")
 
         already = (df["any_excl_year"] <= t).fillna(False).astype(bool)

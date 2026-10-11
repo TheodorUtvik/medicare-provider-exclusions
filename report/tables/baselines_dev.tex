@@ -1,0 +1,16 @@
+\begin{table}
+\caption{Baselines on the dev folds (test years 2018--2020), mean $\pm$ sd over folds.}
+\label{tab:baselines-dev}
+\begin{tabular}{lccccc}
+\toprule
+ & PR-AUC lift & ROC-AUC & Recall top 0.1\% & Recall top 1\% & Recall top 5\% \\
+Method &  &  &  &  &  \\
+\midrule
+Random & 1.011 ± 0.070 & 0.487 ± 0.023 & 0.000 ± 0.000 & 0.013 ± 0.012 & 0.038 ± 0.008 \\
+Rule: services/patient & 2.623 ± 0.185 & 0.661 ± 0.014 & 0.008 ± 0.001 & 0.057 ± 0.014 & 0.185 ± 0.011 \\
+Rule: payment/patient & 2.657 ± 0.137 & 0.643 ± 0.019 & 0.003 ± 0.005 & 0.057 ± 0.004 & 0.196 ± 0.020 \\
+Logistic regression & 2.783 ± 0.120 & 0.711 ± 0.010 & 0.006 ± 0.010 & 0.038 ± 0.008 & 0.185 ± 0.026 \\
+Logistic regression + peer pct & 4.008 ± 0.585 & 0.720 ± 0.003 & 0.014 ± 0.005 & 0.073 ± 0.013 & 0.235 ± 0.017 \\
+\bottomrule
+\end{tabular}
+\end{table}
