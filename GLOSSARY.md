@@ -110,7 +110,7 @@ Every term, abbreviation and data column used in the project, in plain language.
 | Term | Meaning |
 |---|---|
 | **Provider-year** | One row: one provider (NPI) in one billing year. Our unit of prediction. |
-| **Panel** | The table of all provider-years 2013-2022 with features and labels (built in notebook 02). |
+| **Panel** | The table of all provider-years 2013-2022 with features and labels (built in notebook 02: 10,972,714 rows). |
 | **Positive / label** | A provider-year is positive if the provider billed in year *t* and was first excluded, for a reason in `FRAUD_TYPES`, in years *t*+1 to *t*+3. |
 | **`FRAUD_TYPES`** | The set of exclusion codes counted as fraud (see section 2). Theodor's decision. |
 | **Follow-up window** | How many years after the billing year an exclusion still counts (default 3). |
@@ -119,9 +119,10 @@ Every term, abbreviation and data column used in the project, in plain language.
 | **Leakage** | When information the model couldn't have had at prediction time sneaks into training (e.g. future billing, or the exclusion itself). Makes results look too good. |
 | **Positive-unlabelled (PU)** | "Not excluded" doesn't mean "honest": some negatives are undetected fraud. Labels are positives and unknowns, not positives and negatives. |
 | **Rolling origin** | A time-based validation: train on earlier years, test on a later year, and repeat for several test years. |
-| **Label gap** | Years left out between training and test years, so training labels are complete at the time we'd make the prediction (default 3). |
-| **Dev folds** | The test years used while building and tuning models (default 2018-2020). |
-| **Lockbox** | The final test years (default 2021-2022), opened **once** after the model freeze. Gives an honest estimate of performance on unseen years. |
+| **Label gap** | Years left out between training and test years, so training labels are complete at the time we'd make the prediction (decided: 3, equal to the window, so no exclusion counts in both training and test). |
+| **Dev folds** | The test years used while building and tuning models (decided: 2018-2020). |
+| **Expanding window** | Every fold trains on all years from 2013 up to the gap, so the training set grows from fold to fold (instead of a fixed number of recent years). |
+| **Lockbox** | The final test years (decided: 2021-2022), opened **once** after the model freeze. Gives an honest estimate of performance on unseen years. |
 | **Model freeze** | 1 Nov: no new models or features after this date. |
 | **Audit capacity k** | How many providers investigators could look at per year. We judge the model on its top-k list. |
 | **Precision@k** | Of the k highest-ranked providers, the share who are positive. |

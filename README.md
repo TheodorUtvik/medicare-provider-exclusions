@@ -30,11 +30,12 @@ Open notebooks with the **Python 3.12 (predictive-modelling)** kernel.
 | Path | What |
 |---|---|
 | `01_medicare_fraud_explore.ipynb` | Exploration of the OIG exclusion list (labels) and CMS 2023 Part B billing (features), joined on NPI, plus positives per billing year 2013–2023. No models. |
+| `02_build_panel.ipynb` | Builds the modelling panel: one row per provider and billing year 2013–2022 with the label (excluded for fraud within 3 years), the validation folds and a leakage audit. Writes the timeline figure and per-year table for the report. |
 | `GLOSSARY.md` | Every term, abbreviation and data column in plain language (NPI, LEIE, HCPCS, the 81 CMS columns, the LEIE columns). Same file as the wiki's `glossary.md`. |
-| `src/medfraud/` | Code shared by the notebooks. `data.py`: download with provenance, CMS URLs per billing year, conversion to Parquet. |
+| `src/medfraud/` | Code shared by the notebooks. `data.py`: download with provenance, CMS URLs per billing year, conversion to Parquet. `panel.py`: the decided label, folds and lockbox guard as constants; builds and loads the panel. `report.py`: writes figures, tables and number macros into `report/`. `style.py`: plot style. |
 | `report/` | LaTeX source of the report (`main.tex`, `sections/`, `references.bib`). Text is edited in Overleaf; `figures/` and `tables/` are written by the notebooks and not edited by hand. |
 | `data/raw/*.csv` | Large downloads (LEIE, CMS Part B 2013–2023, ~5 GB), **not in git**. Fetched on first use by `medfraud.data` (or notebook 01). Each has a committed `.meta.json` with URL, download time, size, SHA-256 and the server's Last-Modified. |
-| `data/processed/*.parquet` | Parquet copies of the CMS files (all columns), **not in git**, rebuilt from the raw CSVs. Each `.parquet.meta.json` records the SHA-256 of the CSV it came from. |
+| `data/processed/*.parquet` | Parquet copies of the CMS files (all columns), **not in git**, rebuilt from the raw CSVs. Each `.parquet.meta.json` records the SHA-256 of the CSV it came from. `panel_2013_2022.parquet` is the modelling panel (notebook 02 or `PYTHONPATH=src .venv/bin/python -m medfraud.panel`). |
 | `data/raw/cms_partb_leie_npi_lookup.json` | Cached CMS API answer: which excluded NPIs billed Part B in each year 2013–2023. Tied to the exclusion-list snapshot by SHA-256. |
 
 ## Data sources
