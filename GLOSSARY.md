@@ -121,6 +121,8 @@ Every term, abbreviation and data column used in the project, in plain language.
 | **Rolling origin** | A time-based validation: train on earlier years, test on a later year, and repeat for several test years. |
 | **Label gap** | Years left out between training and test years, so training labels are complete at the time we'd make the prediction (decided: 3, equal to the window, so no exclusion counts in both training and test). |
 | **Dev folds** | The test years used while building and tuning models (decided: 2018-2020). |
+| **Paired bootstrap** | Every method is scored on the same resampled data in each replicate, so the uncertainty of the *difference* between two methods is measured directly (much tighter than comparing two separate intervals). |
+| **Year-over-year change** | A feature comparing a provider's billing in year t with their own billing in year t-1 (e.g. change in log patients). Missing if they did not bill in t-1. |
 | **Expanding window** | Every fold trains on all years from 2013 up to the gap, so the training set grows from fold to fold (instead of a fixed number of recent years). |
 | **Lockbox** | The final test years (decided: 2021-2022), opened **once** after the model freeze. Gives an honest estimate of performance on unseen years. |
 | **Model freeze** | 1 Nov: no new models or features after this date. |

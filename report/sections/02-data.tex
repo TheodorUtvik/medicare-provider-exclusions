@@ -1,6 +1,6 @@
 % DRAFT written by Claude on 2026-10-16 at Theodor's request, from notebooks 01-03b and the decision log.
 % Theodor: rewrite it in your own words before submission. Every number is a macro from tables/numbers.tex.
-% Feature set v1 (2.3) and the dual-share question are proposals awaiting Theodor's decision (decisions.md).
+% Feature set v1 (2.3), including leaving out the dual share, is Claude's proposal awaiting Theodor's decision (decisions.md).
 \section{Data}
 \label{sec:data}
 
@@ -49,8 +49,9 @@ computed across providers of different years. Provider names and addresses are n
         procedure codes, submitted charges relative to the allowed amount (all on a log scale, since they span several
         orders of magnitude). Totals are left out: they equal patients times the per-patient ratios, and the three
         together make a linear model's coefficients meaningless.
-  \item \textbf{Patients:} average age and risk score, and the share of patients who are also on Medicaid (low
-        income).
+  \item \textbf{Patients:} average age and risk score. The share of patients who are also on Medicaid (low income)
+        was tested and left out: it made the model concentrate on providers serving poor patients without catching
+        more positives (notebook 03b, §6c).
   \item \textbf{Drug versus medical payments:} the share of payments that is for drugs, and the non-drug payment per
         patient. Specialties that administer expensive drugs (e.g.\ rheumatology) otherwise look extreme on payment
         per patient whatever their behaviour.
@@ -62,9 +63,8 @@ computed across providers of different years. Provider names and addresses are n
 \end{itemize}
 
 \subsection{Missing values and leakage}
-The billing totals are complete. The dual-eligibility share is missing for about a quarter of providers (suppressed
-small counts), and year-over-year changes are missing for providers who did not bill the year before; both are imputed
-with the training median plus a missing-value flag. Race and the chronic-condition columns are not used: race is
+The billing totals are complete. Year-over-year changes are missing for providers who did not bill the year before
+(about one in five rows); they are imputed with the training median plus a missing-value flag. Race and the chronic-condition columns are not used: race is
 missing for 70--80\% of providers and would raise fairness concerns as a feature, and chronic conditions exist only
 from 2017.
 
