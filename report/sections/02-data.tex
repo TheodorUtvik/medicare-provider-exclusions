@@ -1,8 +1,73 @@
+% DRAFT written by Claude on 2026-10-16 at Theodor's request, from notebooks 01-03b and the decision log.
+% Theodor: rewrite it in your own words before submission. Every number is a macro from tables/numbers.tex.
+% Feature set v1 (2.3) and the dual-share question are proposals awaiting Theodor's decision (decisions.md).
 \section{Data}
 \label{sec:data}
-% TODO (week 42): Sources: CMS Part B by provider 2013--2022, OIG LEIE snapshot \citep{cms_partb,oig_leie}.
-% TODO: The NPI join, and its coverage limits (share of exclusions with an NPI).
-% TODO: Label definition (FRAUD_TYPES, window, providers excluded during the billing year): see the decision log.
-% TODO: Table: positives per billing year (generated: tables/positives_per_year.tex).
-% TODO: Features and preprocessing: ratios, peer percentiles within specialty x year, year-over-year change, encoding.
-% TODO: Leakage audit and missingness (suppression of providers with at most 10 patients, missing demographic columns).
+
+\subsection{Sources}
+Two public US government data sets are joined on the National Provider Identifier (NPI), the 10-digit ID every US
+healthcare provider has.
+
+\begin{description}
+  \item[Billing (features).] CMS's \emph{Medicare Physician \& Other Practitioners -- by Provider} files
+  \citep{cms_partb}: one row per provider and billing year with the number of patients, services, charges and
+  payments, split into drug and medical services, and the patients' age, sex, dual eligibility and risk score. Billing
+  years 2013--2022 are used: 2013 is the first year published, and 2022 is the last year whose three-year label window
+  is complete (the exclusion list ends in September 2026). The files cover traditional (fee-for-service) Medicare
+  Part B only. Providers with ten or fewer Medicare patients are not published (privacy suppression), so they cannot
+  be scored.
+  \item[Exclusions (labels).] The OIG's \emph{List of Excluded Individuals/Entities} (LEIE) \citep{oig_leie}:
+  \nLeieRows{} exclusions in force, each with a legal reason code and the date it took effect. The list holds only
+  current exclusions: a provider who has since been reinstated is no longer on it.
+\end{description}
+
+\subsection{Linking and the label}
+Only \leieNpiSharePct\% of the exclusions carry an NPI, and most excluded people (nurses, business owners, staff)
+never bill Medicare Part B under their own NPI. Of every year's fraud-related exclusions, only a small share can
+therefore be linked to a billing record. Name matching could link more, but risks attaching a fraud label to the wrong
+person; the project uses NPI matches only.
+
+The label (Section~\ref{sec:problem}) uses the seven exclusion reasons that concern fraud, false claims, kickbacks and
+unnecessary services (Social Security Act §1128(a)(1), (a)(3), (b)(1), (b)(6), (b)(7), (b)(16) and §1128A). Other
+reasons, such as licence revocation, patient abuse or drug offences, show a weaker and different billing pattern
+(notebook 01, §4c) and are used only as a robustness check. Providers already excluded in or before the billing year
+(\nAlreadyExcludedDropped{} provider-years) are removed: they are already caught, and keeping them would leak the
+answer.
+
+The resulting panel has \nPanelRows{} provider-years and \nPositivesTotal{} positives from \nPositiveProviders{}
+providers (\nPositivesPerYearMin--\nPositivesPerYearMax{} per year; Table~\ref{tab:panel-by-year}). With
+\nPositivesAnyTotal{} positives for all exclusion reasons, the fraud label keeps less than half, but a more coherent
+target.
+
+\input{tables/panel_by_year}
+
+\subsection{Features}
+All features come from the provider's own billing year, and year-over-year changes from the year before; nothing is
+computed across providers of different years. Provider names and addresses are never loaded.
+\begin{itemize}
+  \item \textbf{Billing intensity:} patients, payment per patient, services per patient, number of different
+        procedure codes, submitted charges relative to the allowed amount (all on a log scale, since they span several
+        orders of magnitude). Totals are left out: they equal patients times the per-patient ratios, and the three
+        together make a linear model's coefficients meaningless.
+  \item \textbf{Patients:} average age and risk score, and the share of patients who are also on Medicaid (low
+        income).
+  \item \textbf{Drug versus medical payments:} the share of payments that is for drugs, and the non-drug payment per
+        patient. Specialties that administer expensive drugs (e.g.\ rheumatology) otherwise look extreme on payment
+        per patient whatever their behaviour.
+  \item \textbf{Peer percentiles:} each of the above as a percentile within the provider's specialty and year, so
+        that a provider is compared with others doing the same work.
+  \item \textbf{Year-over-year change} in patients, payment and services per patient.
+  \item \textbf{Specialty} (one-hot) and whether the provider is an organisation. CMS renamed about 30 specialties in
+        2016; the old names are mapped to the new ones so that a specialty means the same in every year.
+\end{itemize}
+
+\subsection{Missing values and leakage}
+The billing totals are complete. The dual-eligibility share is missing for about a quarter of providers (suppressed
+small counts), and year-over-year changes are missing for providers who did not bill the year before; both are imputed
+with the training median plus a missing-value flag. Race and the chronic-condition columns are not used: race is
+missing for 70--80\% of providers and would raise fairness concerns as a feature, and chronic conditions exist only
+from 2017.
+
+A leakage audit in the code checks that no provider is billed after their exclusion, that every billing year has a
+complete label window, that in every validation fold no exclusion counts both as a training and as a test label, and
+that no label-derived column can be used as a feature (notebook 02, §4). All checks pass.

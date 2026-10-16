@@ -43,3 +43,60 @@ def base_features(panel):
     for c in LOG_FEATURES + RAW_FEATURES:
         f[f"pct_{c}"] = f[c].groupby(groups, observed=True).rank(pct=True)
     return f.astype("float32")
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Features v1 (notebook 03b, proposed 2026-10-16). Adds, on top of the baseline set:
+# - drug_share: share of the provider's Medicare payment that is for drugs (Part B drugs, e.g. infusions), and
+#   log_med_pay_per_bene: the non-drug (medical) payment per patient. Drug-heavy specialties look extreme on raw
+#   payment per patient whatever they do (notebook 03 §5e); the split separates "expensive drugs" from "bills a lot".
+#   CMS suppresses the drug or medical part when it covers fewer than 11 patients (flag '*'); the other part is then
+#   counter-suppressed ('#'). A '*' part is tiny, so it is set to 0 (drug '*' -> share 0, medical '*' -> share 1).
+# - dual_share: share of patients also on Medicaid (low income). Missing when CMS suppresses the counts (~26%);
+#   left as NaN for the model's imputer, which adds a missing flag.
+# - d_*: year-over-year change against the provider's own previous billing year (t-1 only, so it only looks
+#   backwards). NaN when the provider did not bill in t-1.
+# Peer percentiles (within specialty and year) for drug_share, log_med_pay_per_bene and dual_share.
+# Specialty itself is not a column here: the model one-hot encodes Rndrng_Prvdr_Type from the panel.
+
+V1_INPUTS = BASE_INPUTS + ["Drug_Mdcr_Pymt_Amt", "Drug_Sprsn_Ind", "Med_Sprsn_Ind", "Bene_Dual_Cnt", "Bene_Ndual_Cnt"]
+NEW_FEATURES = ["drug_share", "log_med_pay_per_bene", "dual_share"]
+YOY_BASE = ["log_benes", "log_pay_per_bene", "log_srv_per_bene"]
+YOY_FEATURES = [f"d_{c}" for c in YOY_BASE]
+V1_FEATURES = BASE_FEATURES + PCT_FEATURES + NEW_FEATURES + [f"pct_{c}" for c in NEW_FEATURES] + YOY_FEATURES
+
+
+def drug_share(panel):
+    """Share of Medicare payment that is for drugs, 0-1, with CMS suppression resolved (see the note above)."""
+    total = panel["Tot_Mdcr_Pymt_Amt"].astype("float64")
+    share = (panel["Drug_Mdcr_Pymt_Amt"].astype("float64") / total.where(total > 0)).clip(0, 1)
+    share = share.mask(panel["Drug_Sprsn_Ind"].astype("object") == "*", 0.0)
+    share = share.mask(panel["Med_Sprsn_Ind"].astype("object") == "*", 1.0)
+    return share.fillna(0.0)
+
+
+def year_over_year(panel, values):
+    """values[c] minus the same provider's value in billing year t-1 (NaN if they did not bill in t-1)."""
+    key = pd.DataFrame({"npi": panel["Rndrng_NPI"].to_numpy(), "year": panel["billing_year"].to_numpy().astype(int)})
+    cur = pd.concat([key, values.reset_index(drop=True)], axis=1)
+    prev = cur.copy()
+    prev["year"] += 1                                     # last year's row, keyed to this year
+    merged = cur[["npi", "year"]].merge(prev, on=["npi", "year"], how="left")
+    out = pd.DataFrame({f"d_{c}": values[c].to_numpy() - merged[c].to_numpy() for c in values.columns},
+                       index=panel.index)
+    return out
+
+
+def v1_features(panel):
+    """Features v1, same row order as `panel` (which must hold V1_INPUTS)."""
+    f = base_features(panel).astype("float64")
+    benes = panel["Tot_Benes"].astype("float64")
+    f["drug_share"] = drug_share(panel)
+    f["log_med_pay_per_bene"] = np.log1p(panel["Tot_Mdcr_Pymt_Amt"] * (1 - f["drug_share"]) / benes)
+    dual, ndual = panel["Bene_Dual_Cnt"].astype("float64"), panel["Bene_Ndual_Cnt"].astype("float64")
+    f["dual_share"] = dual / (dual + ndual)
+    groups = [panel[c] for c in PEER_GROUP]
+    for c in NEW_FEATURES:
+        f[f"pct_{c}"] = f[c].groupby(groups, observed=True).rank(pct=True)
+    f = pd.concat([f, year_over_year(panel, f[YOY_BASE])], axis=1)
+    return f[V1_FEATURES].astype("float32")

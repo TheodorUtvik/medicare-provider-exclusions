@@ -1,6 +1,51 @@
+% DRAFT written by Claude on 2026-10-16 at Theodor's request, from the notebooks and the decision log.
+% Theodor: rewrite it in your own words before submission (the AI usage statement says the text is yours).
+% Every number is a macro from tables/numbers.tex, written by the notebooks.
 \section{Problem and significance}
 \label{sec:problem}
-% TODO (week 42): Why Medicare fraud matters (scale, who pays).
-% TODO: What an OIG exclusion is, and why it is the target ("excluded within three years", not "committed fraud").
-% TODO: The use case: a ranked audit list for investigators with limited capacity (k per year).
-% TODO: Cost of a miss vs cost of a false alarm, and what that means for the metric.
+
+Medicare, the US federal health insurance mainly for people aged 65 and over, paid between
+\$\paymentsBnFirstYear{} billion (2013) and \$\paymentsBnLastYear{} billion (2022) a year to the
+\nProvidersPerYearMin{}--\nProvidersPerYearMax{} doctors, therapists and other providers who billed its Part B
+programme (Section~\ref{sec:data}). Some of these providers bill for services that
+were never delivered, were not needed, or were paid for with kickbacks. When the Office of Inspector General (OIG) of
+the US Department of Health and Human Services establishes such conduct, it can \emph{exclude} the provider: an
+excluded provider may no longer be paid by Medicare or Medicaid \citep{oig_leie}. Exclusions come years after the
+conduct, after investigations and often criminal convictions.
+
+\paragraph{What is predicted.}
+This project predicts, for each provider and billing year, whether that provider will be excluded for a
+fraud-related reason in the following three years:
+
+\begin{quote}
+\textbf{One row} is one provider in one billing year $t$. The row is \textbf{positive} if the OIG excludes the
+provider for a fraud-related reason (Section~\ref{sec:data}) in calendar year $t+1$, $t+2$ or $t+3$, and
+\textbf{negative} otherwise. The model sees only how the provider billed Medicare in year $t$ (and, for changes, in
+year $t-1$).
+\end{quote}
+
+For example, a doctor's 2017 row is positive if they are excluded for fraud in 2018, 2019 or 2020, and negative if
+they are never excluded or only later. A provider who billed in several years has one row per year, so one exclusion
+can make up to three earlier rows positive. Fraud of this kind is rare: one positive row in about \nOneInProviders{}.
+
+The target is \emph{being excluded}, not \emph{committing fraud}. Fraud that is never detected, or detected later than
+three years, is labelled negative. Ground truth for fraud does not exist in public data, and an exclusion is the
+closest observable, legally established outcome. The consequence, that some negatives are undetected positives,
+is discussed in Section~\ref{sec:reflection}.
+
+\paragraph{How the prediction would be used.}
+The output is not a verdict on any provider but a \emph{ranking}: all providers of a year ordered from most to least
+likely to be excluded. An auditor with limited capacity works down the list and reviews the top. Two kinds of error
+follow. A \emph{miss} (a later-excluded provider low on the list) lets fraudulent billing continue; a \emph{false
+alarm} (an honest provider high on the list) costs reviewer time and burdens an innocent provider. Because positives
+are so rare, almost every provider on any list is a false alarm, and accuracy is meaningless (predicting ``no'' for
+everyone is right 99.99\% of the time). What matters is how many of the year's positives end up near the top of the
+list, which is what the metrics in Section~\ref{sec:method} measure.
+
+\paragraph{Questions.}
+\begin{enumerate}
+  \item Can a provider's billing data rank providers by their risk of a fraud exclusion better than chance?
+  \item Does machine learning beat a simple rule an auditor could apply by hand: ranking providers by how much they
+        bill per patient compared with others in their specialty?
+  \item Does the result hold on later years that played no part in building the model?
+\end{enumerate}
