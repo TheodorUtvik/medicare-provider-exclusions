@@ -1,9 +1,72 @@
+% DRAFT written by Claude on 2026-10-19 at Theodor's request, from notebooks 02-04 and the decision log.
+% Theodor: rewrite it in your own words before submission. Numbers are macros from tables/numbers.tex.
+% Still open in decisions.md: audit capacity (top 5%/1%) and primary metric (PR-AUC lift) are Claude's proposals
+% awaiting Theodor; gradient boosting (week 44) is not written yet.
 \section{Methodology}
 \label{sec:method}
-% TODO (week 43): Validation design, with the timeline figure (rolling origin, label gap, dev folds, lockbox).
-% TODO: Why not random k-fold.
-% TODO: Baselines: base rate, peer-percentile rule, logistic regression.
-% TODO: Model families: regularised logistic regression, random forest, gradient boosting \citep{islp,sklearn}.
-% TODO: Class imbalance: class weights vs negative subsampling (training only).
-% TODO: Hyperparameter tuning on the dev folds only.
-% TODO: Metrics: PR-AUC, precision/recall at k, ROC-AUC (secondary), bootstrap confidence intervals, calibration.
+
+\subsection{Validation that respects time}
+The model is meant to rank providers in a year it has never seen, using only what was known before. Random $k$-fold
+cross-validation would break this twice: it would train on later years to predict earlier ones, and it would put the
+same provider, and the same exclusion, on both sides of the split. The validation therefore uses a \emph{rolling
+origin} (Figure~\ref{fig:timeline}): to test on billing year $T$, a model is trained on billing years 2013 to
+$T-3$, with the training window expanding as $T$ moves forward.
+
+The gap follows from the label. A row from year $s$ asks whether the provider is excluded in $s+1$ to $s+3$, so its
+answer is only complete at the end of $s+3$. Training on years up to $T-3$ means every training answer is known by the
+test year, and no exclusion counts both as a training and as a test label. A two-year gap, which the publication lag
+of the CMS files might seem to allow, would put exclusions in year $T+1$ on both sides.
+
+Three \emph{dev} test years (2018, 2019 and 2020; positives per year in Table~\ref{tab:panel-by-year}) are used for
+every choice: features, settings and models. The last two complete years, 2021 and 2022, are a \emph{lockbox}: they are not
+loaded until the model is frozen, and are then evaluated once (Section~\ref{sec:results}). 2020 is a COVID year with
+unusual billing and serves as a test of robustness to drift.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{validation_timeline}
+  \caption{Rolling-origin validation. Each row is one experiment: train on the blue years, skip the gap in which the
+  last training year's labels are still open, test on the following year. The lockbox years are evaluated once.}
+  \label{fig:timeline}
+\end{figure}
+
+\subsection{Baselines and models}
+\begin{description}
+  \item[Random ranking.] The floor: its PR-AUC equals the base rate, and its recall in the top $x\%$ is $x\%$.
+  \item[Peer-percentile rules.] Providers ranked by payment per patient, or services per patient, as a percentile
+  within their specialty and year: what an auditor could do by hand, and the benchmark machine learning has to beat.
+  \item[Logistic regression] \citep[ch.~4]{islp} on standardised features with an L2 penalty, missing values imputed
+  with the training median plus a missing flag, and the specialty one-hot encoded. The penalty strength was tuned
+  ($C=\logregBestC$).
+  \item[Random forest] \citep{breiman_2001}, \citep[ch.~8]{islp}: 300 trees, each reweighting its bootstrap sample to
+  balance the classes, with the minimum leaf size and the share of features considered per split tuned (chosen:
+  \forestBestLeaf{} rows per leaf, \texttt{max\_features} $=$ \forestBestMaxFeatures).
+  % TODO (week 44): gradient boosting (HistGradientBoostingClassifier).
+\end{description}
+Support vector machines and $k$-nearest neighbours are not used: both scale poorly to millions of rows, and $k$NN's
+distances are dominated by the many billing features that do not matter.
+
+\subsection{Class imbalance}
+With one positive in about \nOneInProviders{} rows, a model trained naively learns to predict ``no'' for everyone. Two
+standard remedies are combined \citep{he_garcia_2009}. In the training years only, every positive is kept and a random
+10\% of the negatives; the test years are never subsampled. The remaining imbalance is handled with class weights.
+Subsampling made fitting about ten times faster and did not change the ranking: a logistic regression trained on all
+rows and on the subsample scored the same on the dev years (notebook 04, §2). Subsampling does shift the predicted
+probabilities upwards; they can be mapped back with the correction of \citet{dalpozzolo_2015}, which matters for
+calibration (Section~\ref{sec:results}) but not for the ranking metrics.
+
+\subsection{Metrics and tuning}
+Because the use is a ranking for audits, the metrics describe the top of the list. The primary metric is the area
+under the precision--recall curve (PR-AUC), reported as a lift over the base rate (random $=1$), since its raw value is
+tiny. To make it concrete, the report also gives the \emph{recall in the top 5\%} and \emph{top 1\%} of each year's
+providers: the share of the year's later-excluded providers that an audit of that many providers would reach. A fixed
+list length such as the top 100 or 1,000 was dropped: at this base rate such a list holds zero to two positives for
+every method, too few to tell methods apart. ROC-AUC is reported as a secondary measure; it rewards improvements in
+the middle of the list, which an audit never reaches. Accuracy is not used.
+
+Each metric is computed per dev year and averaged. Its uncertainty comes from a paired Poisson bootstrap: every
+provider of a test year receives a random weight, the metrics of all methods are recomputed on the same weights, and
+this is repeated 500 times. Because the methods share each replicate, the confidence interval of a \emph{difference}
+between two methods is much narrower than comparing two separate intervals. Settings were chosen by the mean PR-AUC
+lift over the dev years; choosing the best of several settings on the same years makes the dev results slightly
+optimistic, which is why the lockbox is kept apart.
