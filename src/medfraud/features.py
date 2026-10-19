@@ -100,3 +100,8 @@ def v1_features(panel):
         f[f"pct_{c}"] = f[c].groupby(groups, observed=True).rank(pct=True)
     f = pd.concat([f, year_over_year(panel, f[YOY_BASE])], axis=1)
     return f[V1_FEATURES].astype("float32")
+
+# The feature set used by the models from notebook 04 on (decided 2026-10-19, decisions.md): features v1 without
+# the dual-eligible share, which concentrated the list on providers with low-income patients at no gain (notebook
+# 03b §6c). Specialty one-hot is added by the model pipeline where used.
+MODEL_FEATURES = [c for c in V1_FEATURES if "dual" not in c]
