@@ -1,0 +1,54 @@
+{
+  "models": {
+    "forest": {
+      "n_estimators": 300,
+      "min_samples_leaf": 50,
+      "max_features": 0.3,
+      "class_weight": "balanced_subsample"
+    },
+    "logreg_C": 0.001,
+    "negatives_kept": 0.1,
+    "seed": 42
+  },
+  "per_year": {
+    "2021 rule_payment": {
+      "pr_auc_lift": 3.143211,
+      "roc_auc": 0.619384,
+      "r@1%": 0.078947,
+      "r@5%": 0.236842
+    },
+    "2021 logreg": {
+      "pr_auc_lift": 41.533439,
+      "roc_auc": 0.834978,
+      "r@1%": 0.243421,
+      "r@5%": 0.447368
+    },
+    "2021 forest": {
+      "pr_auc_lift": 16.887388,
+      "roc_auc": 0.86567,
+      "r@1%": 0.243421,
+      "r@5%": 0.493421
+    },
+    "2022 rule_payment": {
+      "pr_auc_lift": 3.59912,
+      "roc_auc": 0.575677,
+      "r@1%": 0.104839,
+      "r@5%": 0.241935
+    },
+    "2022 logreg": {
+      "pr_auc_lift": 24.635583,
+      "roc_auc": 0.840937,
+      "r@1%": 0.217742,
+      "r@5%": 0.459677
+    },
+    "2022 forest": {
+      "pr_auc_lift": 27.010874,
+      "roc_auc": 0.850934,
+      "r@1%": 0.25,
+      "r@5%": 0.395161
+    }
+  },
+  "opened_utc": "2026-10-27T14:17:19+00:00",
+  "sklearn": "1.9.1",
+  "pandas": "3.0.6"
+}
