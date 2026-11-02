@@ -23,11 +23,11 @@ loaded until the model is frozen, and are then evaluated once (Section~\ref{sec:
 unusual billing and serves as a test of robustness to drift.
 
 \begin{figure}[t]
-  \centering
-  \includegraphics[width=\linewidth]{validation_timeline}
   \caption{Rolling-origin validation. Each row is one experiment: train on the blue years, skip the gap in which the
   last training year's labels are still open, test on the following year. The lockbox years are evaluated once.}
   \label{fig:timeline}
+  \centering
+  \includegraphics[width=\linewidth]{validation_timeline}
 \end{figure}
 
 \subsection{Baselines and models}
