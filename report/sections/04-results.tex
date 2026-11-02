@@ -21,11 +21,11 @@ gradient boosting \recallTopFivePctBoostingTuned{} [\recallTopFivePctBoostingTun
 \input{tables/models_all_dev}
 
 \begin{figure}[t]
-  \centering
-  \includegraphics[width=0.85\linewidth]{models_all_recall_curve}
   \caption{Share of each dev year's later-excluded providers caught when auditing the top $x\%$ of the ranked list
   (mean of 2018--2020). The dashed line is a random list.}
   \label{fig:models-all}
+  \centering
+  \includegraphics[width=0.85\linewidth]{models_all_recall_curve}
 \end{figure}
 
 Gradient boosting has the highest PR-AUC lift (\prAucLiftBoostingTuned{} against \prAucLiftForestTuned{} for the
@@ -58,11 +58,11 @@ Their dev results were a few points higher, in line with the optimism of choosin
 \input{tables/lockbox_results}
 
 \begin{figure}[t]
-  \centering
-  \includegraphics[width=0.85\linewidth]{lockbox_recall_curve}
   \caption{Lockbox years 2021--2022: share of later-excluded providers caught when auditing the top $x\%$ of the
   list.}
   \label{fig:lockbox}
+  \centering
+  \includegraphics[width=0.85\linewidth]{lockbox_recall_curve}
 \end{figure}
 
 For an auditor, a top-5\% list holds one later-excluded provider per

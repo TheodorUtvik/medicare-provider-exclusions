@@ -1,0 +1,143 @@
+% bi-report.sty: BI Norwegian Business School's formal requirements for written work
+% (BI portal, "Formal requirements & templates", revised September 2025):
+%   A4, 2.5 cm margins, 1.5 line spacing, Calibri 11 pt body text, larger headings, APA 7 references.
+% APA 7 is followed for paragraphs, headings, figures and tables; BI's page rules win over APA's.
+%
+% Master copy: bi-vault/Templates/bi-latex/. Copy it next to main.tex in each assignment.
+% Needs XeTeX (tectonic) and biber 2.17, the version that matches tectonic's biblatex 3.17.
+%
+% Load it LAST in the preamble: it loads biblatex and hyperref, which want to come after other packages.
+%   \usepackage{bi-report}              cover shows the author's name
+%   \usepackage[anonymous]{bi-report}   cover shows the candidate number only (anonymous exams)
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{bi-report}[2026/11/02 v1.0 BI formal requirements]
+
+\newif\ifbi@anonymous
+\DeclareOption{anonymous}{\bi@anonymoustrue}
+\ProcessOptions\relax
+
+\RequirePackage{etoolbox}
+
+% ---- Page: A4, 2.5 cm on all four sides ---------------------------------------------------------
+\RequirePackage[a4paper, margin=2.5cm]{geometry}
+
+% ---- Font: Calibri 11 pt (use \documentclass[11pt]{article}) ---------------------------------
+% Falls back to Carlito, which has the same letter widths as Calibri and ships with tectonic.
+\RequirePackage{fontspec}
+\IfFontExistsTF{Calibri}
+  {\setmainfont{Calibri}}
+  {\setmainfont{Carlito}[Extension=.ttf, UprightFont=*-Regular, BoldFont=*-Bold,
+                         ItalicFont=*-Italic, BoldItalicFont=*-BoldItalic]
+   \PackageWarningNoLine{bi-report}{Calibri not found, using Carlito instead}}
+\RequirePackage{microtype}
+\RequirePackage[british]{babel}
+\RequirePackage{csquotes}
+% \today as "2 November 2026" (babel's British style would give "2nd November 2026")
+\AtBeginDocument{\renewcommand{\today}{\number\day\space\ifcase\month\or January\or February\or
+  March\or April\or May\or June\or July\or August\or September\or October\or November\or
+  December\fi\space\number\year}}
+
+% ---- Line spacing: 1.5 as Word measures it -----------------------------------------------------
+% Word's "1.5 lines" is 1.5 x the font's own line height. For Calibri 11 pt that is
+% 1.5 x 1.2207 x 11 pt = 20.1 pt from baseline to baseline. LaTeX's \onehalfspacing gives only
+% 16.5 pt, so the stretch is set directly: 1.48 x 13.6 pt (article's 11 pt baseline) = 20.1 pt.
+% setspace keeps floats, footnotes and the cover single-spaced.
+\RequirePackage{setspace}
+\setstretch{1.48}
+
+% ---- Paragraphs (APA 7): first line indented 0.5 in, no blank line between paragraphs ---------
+\setlength{\parindent}{1.27cm}
+\setlength{\parskip}{0pt}
+% Lets TeX stretch the spaces a little more in a paragraph that would otherwise stick into the margin
+% (XeTeX can't use microtype's font expansion for this)
+\setlength{\emergencystretch}{1.5em}
+
+% ---- Headings: numbered, bold, larger than the body (BI), APA-like levels ----------------------
+% Level 1-2 bold, level 3 bold italic, \paragraph a bold run-in heading.
+\RequirePackage{titlesec}
+\titleformat{\section}{\normalfont\Large\bfseries\setstretch{1}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries\setstretch{1}}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\normalfont\normalsize\bfseries\itshape\setstretch{1}}{\thesubsubsection}{0.6em}{}
+\titleformat{\paragraph}[runin]{\normalfont\normalsize\bfseries}{\theparagraph}{0.5em}{}
+\titlespacing*{\section}{0pt}{18pt plus 4pt minus 2pt}{6pt plus 2pt}
+\titlespacing*{\subsection}{0pt}{12pt plus 4pt minus 2pt}{4pt plus 2pt}
+\titlespacing*{\subsubsection}{0pt}{10pt plus 2pt minus 2pt}{2pt plus 1pt}
+\titlespacing*{\paragraph}{0pt}{6pt plus 2pt minus 1pt}{0.5em}
+
+% ---- Figures and tables (APA 7) ----------------------------------------------------------------
+% "Figure 1" / "Table 1" in bold above the item, the title in italics on the next line.
+% Put \caption BEFORE \includegraphics or the tabular. Explanations go in a note below:
+%   \floatnote{Shaded bands are 95\% bootstrap intervals.}
+% Figures: vector PDF (matplotlib savefig("x.pdf")), width relative to the text, e.g. width=\linewidth.
+\RequirePackage{graphicx}
+\RequirePackage{booktabs}
+\RequirePackage{caption}
+\captionsetup{labelfont=bf, labelsep=newline, textfont=it, justification=raggedright,
+              singlelinecheck=false, position=top, skip=4pt}
+\newcommand{\floatnote}[1]{\par\vspace{4pt}{\raggedright\small\textit{Note.}\ #1\par}}
+% siunitx, if loaded, typesets numbers in the text font instead of the maths font
+\AtBeginDocument{\@ifpackageloaded{siunitx}{\sisetup{mode=match}}{}}
+
+% ---- References: APA 7 (biblatex-apa + biber) --------------------------------------------------
+% natbib=true keeps \citep{key} -> (Author, 2020) and \citet{key} -> Author (2020) working.
+% In the document: \addbibresource{references.bib} in the preamble, \printbibliography at the end.
+\RequirePackage[style=apa, backend=biber, natbib=true]{biblatex}
+\RequirePackage{xurl}
+\urlstyle{same}
+
+% ---- Cover page --------------------------------------------------------------------------------
+% Set the fields in the preamble; any field left out is skipped on the cover.
+\newcommand{\bi@subtitle}{}
+\newcommand{\bi@coursecode}{}
+\newcommand{\bi@coursename}{}
+\newcommand{\bi@programme}{}
+\newcommand{\bi@semester}{}
+\newcommand{\bi@candidate}{}
+\newcommand{\bi@logo}{bi-logo}
+\newcommand{\subtitle}[1]{\renewcommand{\bi@subtitle}{#1}}
+\newcommand{\course}[2]{\renewcommand{\bi@coursecode}{#1}\renewcommand{\bi@coursename}{#2}}
+\newcommand{\programme}[1]{\renewcommand{\bi@programme}{#1}}
+\newcommand{\semester}[1]{\renewcommand{\bi@semester}{#1}}
+\newcommand{\candidate}[1]{\renewcommand{\bi@candidate}{#1}}
+\newcommand{\logo}[1]{\renewcommand{\bi@logo}{#1}}  % file name without extension
+
+% The logo is optional: bi-logo.pdf (or .png/.jpg) next to main.tex; without it the cover has none.
+\newcommand{\bi@printlogo}{%
+  \IfFileExists{\bi@logo.pdf}{\includegraphics[height=2.2cm]{\bi@logo.pdf}}{%
+  \IfFileExists{\bi@logo.png}{\includegraphics[height=2.2cm]{\bi@logo.png}}{%
+  \IfFileExists{\bi@logo.jpg}{\includegraphics[height=2.2cm]{\bi@logo.jpg}}{}}}}
+
+% The cover has no page number; the page after it is page 1. No PDF page anchor on the cover,
+% or hyperref sees two pages numbered 1.
+\renewcommand{\maketitle}{%
+  \hypersetup{pageanchor=false}%
+  \begin{titlepage}
+    \setstretch{1}\raggedright
+    \bi@printlogo\par
+    \vspace*{0.22\textheight}
+    {\fontsize{24}{30}\selectfont\bfseries\@title\par}
+    \ifdefempty{\bi@subtitle}{}{\vspace{0.8em}{\Large\bi@subtitle\par}}
+    \vfill
+    {\large
+      \ifbi@anonymous
+        \ifdefempty{\bi@candidate}{}{Candidate number: \bi@candidate\par}
+      \else
+        \@author\par
+      \fi
+      \vspace{1.5em}
+      \ifdefempty{\bi@coursecode}{}{\textbf{\bi@coursecode}\ \bi@coursename\par}
+      \ifdefempty{\bi@programme}{}{\bi@programme\par}
+      BI Norwegian Business School\ifdefempty{\bi@semester}{}{, \bi@semester}\par
+      \@date\par}
+  \end{titlepage}%
+  \hypersetup{pageanchor=true}}
+
+% ---- Links and PDF metadata --------------------------------------------------------------------
+% For anonymous submissions the author's name is kept out of the PDF metadata too.
+\RequirePackage[hidelinks]{hyperref}
+\AtBeginDocument{%
+  \hypersetup{pdftitle={\@title}}%
+  \ifbi@anonymous\hypersetup{pdfauthor={}}\else\hypersetup{pdfauthor={\@author}}\fi}
+
+\endinput
