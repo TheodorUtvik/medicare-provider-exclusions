@@ -28,15 +28,15 @@ gradient boosting \recallTopFivePctBoostingTuned{} [\recallTopFivePctBoostingTun
   \includegraphics[width=0.85\linewidth]{models_all_recall_curve}
 \end{figure}
 
-Gradient boosting has the highest PR-AUC lift (\prAucLiftBoostingTuned{} against \prAucLiftForestTuned{} for the
-forest), but the lead rests on a single year and does not survive a change of random seed. PR-AUC averages precision
+Gradient boosting has the highest \gls{prauc} lift (\prAucLiftBoostingTuned{} against \prAucLiftForestTuned{} for the
+forest), but the lead rests on a single year and does not survive a change of random seed. \gls{prauc} averages precision
 over the ranks of the positives, so with \nPositivesPerYearMin--\nPositivesPerYearMax{} positives per year one positive placed
 at the very top of the list can move it by a large amount. Recall at a fixed share of the list is far more stable, and the comparison below
 leads with it.
 
 \subsection{Model choice and sensitivity}
 The random forest was chosen as the headline model, with the logistic regression as the benchmark: the forest had
-the best recall in the top 5\% and top 1\%, and boosting's PR-AUC lead was not robust. Before freezing it, every
+the best recall in the top 5\% and top 1\%, and boosting's \gls{prauc} lead was not robust. Before freezing it, every
 setting of the forest was changed one at a time (Table~\ref{tab:forest-sensitivity}), with a rule fixed in advance:
 a change replaces the chosen setting only if it is clearly better on one metric and not worse on the other. No change
 met the rule. Plain bagging (every split may use every feature) and very small leaves were clearly worse, which is the

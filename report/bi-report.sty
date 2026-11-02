@@ -140,4 +140,18 @@
   \hypersetup{pdftitle={\@title}}%
   \ifbi@anonymous\hypersetup{pdfauthor={}}\else\hypersetup{pdfauthor={\@author}}\fi}
 
+% ---- Abbreviations -----------------------------------------------------------------------------
+% Define each once in the preamble, in the order the list should show them (alphabetical):
+%   \newabbreviation{oig}{OIG}{Office of Inspector General}
+% In the text, \gls{oig} prints "Office of Inspector General (OIG)" the first time and "OIG" after,
+% each linked to the list; \glspl{oig} is the plural, \Gls{oig} capitalises a sentence start.
+% \glsunset{oig} in the preamble skips the spelled-out first use. \printabbreviations prints the list
+% (put it after \tableofcontents). Loaded after hyperref so the links work; no extra build tool needed.
+\RequirePackage[abbreviations, nomain, nopostdot, nonumberlist, nogroupskip, toc=false]{glossaries-extra}
+\setabbreviationstyle{long-short}
+% Single-spaced like the table of contents, and flush with the left margin
+\renewcommand{\printabbreviations}{{%
+  \setstretch{1}\setlength{\LTleft}{-\tabcolsep}%
+  \printunsrtglossary[type=abbreviations, title={Abbreviations}, style=long]}}
+
 \endinput

@@ -6,27 +6,27 @@
 \label{sec:data}
 
 \subsection{Sources}
-Two public US government data sets are joined on the National Provider Identifier (NPI), the 10-digit ID every US
+Two public US government data sets are joined on the \gls{npi}, the 10-digit ID every US
 healthcare provider has.
 
 \begin{description}
-  \item[Billing (features).] CMS's \emph{Medicare Physician \& Other Practitioners -- by Provider} files
+  \item[Billing (features).] \gls{cms}'s \emph{Medicare Physician \& Other Practitioners -- by Provider} files
   \citep{cms_partb}: one row per provider and billing year with the number of patients, services, charges and
   payments, split into drug and medical services, and the patients' age, sex, dual eligibility and risk score. Billing
   years 2013--2022 are used: 2013 is the first year published, and 2022 is the last year whose three-year label window
   is complete (the exclusion list ends in September 2026). The files cover traditional (fee-for-service) Medicare
   Part B only. Providers with ten or fewer Medicare patients are not published (privacy suppression), so they cannot
   be scored.
-  \item[Exclusions (labels).] The OIG's \emph{List of Excluded Individuals/Entities} (LEIE) \citep{oig_leie}:
+  \item[Exclusions (labels).] The \gls{oig}'s \gls{leie} \citep{oig_leie}:
   \nLeieRows{} exclusions in force, each with a legal reason code and the date it took effect. The list holds only
   current exclusions: a provider who has since been reinstated is no longer on it.
 \end{description}
 
 \subsection{Linking and the label}
-Only \leieNpiSharePct\% of the exclusions carry an NPI, and most excluded people (nurses, business owners, staff)
-never bill Medicare Part B under their own NPI. Of every year's fraud-related exclusions, only a small share can
+Only \leieNpiSharePct\% of the exclusions carry an \gls{npi}, and most excluded people (nurses, business owners, staff)
+never bill Medicare Part B under their own \gls{npi}. Of every year's fraud-related exclusions, only a small share can
 therefore be linked to a billing record. Name matching could link more, but risks attaching a fraud label to the wrong
-person; the project uses NPI matches only.
+person; the project uses \gls{npi} matches only.
 
 The label (Section~\ref{sec:problem}) uses the seven exclusion reasons that concern fraud, false claims, kickbacks and
 unnecessary services (Social Security Act §1128(a)(1), (a)(3), (b)(1), (b)(6), (b)(7), (b)(16) and §1128A). Other
@@ -59,7 +59,7 @@ computed across providers of different years. Provider names and addresses are n
   \item \textbf{Peer percentiles:} each of the above as a percentile within the provider's specialty and year, so
         that a provider is compared with others doing the same work.
   \item \textbf{Year-over-year change} in patients, payment and services per patient.
-  \item \textbf{Specialty} (one-hot) and whether the provider is an organisation. CMS renamed about 30 specialties in
+  \item \textbf{Specialty} (one-hot) and whether the provider is an organisation. \gls{cms} renamed about 30 specialties in
         2016; the old names are mapped to the new ones so that a specialty means the same in every year.
 \end{itemize}
 

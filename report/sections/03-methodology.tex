@@ -16,7 +16,7 @@ $T-3$, with the training window expanding as $T$ moves forward.
 The gap follows from the label. A row from year $s$ asks whether the provider is excluded in $s+1$ to $s+3$, so its
 answer is only complete at the end of $s+3$. Training on years up to $T-3$ means every training answer is known by the
 test year, and no exclusion counts both as a training and as a test label. A two-year gap, which the publication lag
-of the CMS files might seem to allow, would put exclusions in year $T+1$ on both sides.
+of the \gls{cms} files might seem to allow, would put exclusions in year $T+1$ on both sides.
 
 Three \emph{dev} test years (2018, 2019 and 2020; positives per year in Table~\ref{tab:panel-by-year}) are used for
 every choice: features, settings and models. The last two complete years, 2021 and 2022, are a \emph{lockbox}: they are not
@@ -33,7 +33,7 @@ unusual billing and serves as a test of robustness to drift.
 
 \subsection{Baselines and models}
 \begin{description}
-  \item[Random ranking.] The floor: its PR-AUC equals the base rate, and its recall in the top $x\%$ is $x\%$.
+  \item[Random ranking.] The floor: its \glsxtrshort{prauc} equals the base rate, and its recall in the top $x\%$ is $x\%$.
   \item[Peer-percentile rules.] Providers ranked by payment per patient, or services per patient, as a percentile
   within their specialty and year: what an auditor could do by hand, and the benchmark machine learning has to beat.
   \item[Logistic regression] \citep[ch.~4]{islp} on standardised features with an L2 penalty, missing values imputed
@@ -57,17 +57,17 @@ probabilities upwards; they can be mapped back with the correction of \citet{dal
 calibration (Section~\ref{sec:results}) but not for the ranking metrics.
 
 \subsection{Metrics and tuning}
-Because the use is a ranking for audits, the metrics describe the top of the list. The primary metric is the area
-under the precision--recall curve (PR-AUC), reported as a lift over the base rate (random $=1$), since its raw value is
+Because the use is a ranking for audits, the metrics describe the top of the list. The primary metric is the
+\gls{prauc}, reported as a lift over the base rate (random $=1$), since its raw value is
 tiny. To make it concrete, the report also gives the \emph{recall in the top 5\%} and \emph{top 1\%} of each year's
 providers: the share of the year's later-excluded providers that an audit of that many providers would reach. A fixed
 list length such as the top 100 or 1,000 was dropped: at this base rate such a list holds zero to two positives for
-every method, too few to tell methods apart. ROC-AUC is reported as a secondary measure; it rewards improvements in
+every method, too few to tell methods apart. \gls{rocauc} is reported as a secondary measure; it rewards improvements in
 the middle of the list, which an audit never reaches. Accuracy is not used.
 
 Each metric is computed per dev year and averaged. Its uncertainty comes from a paired Poisson bootstrap: every
 provider of a test year receives a random weight, the metrics of all methods are recomputed on the same weights, and
 this is repeated 500 times. Because the methods share each replicate, the confidence interval of a \emph{difference}
-between two methods is much narrower than comparing two separate intervals. Settings were chosen by the mean PR-AUC
+between two methods is much narrower than comparing two separate intervals. Settings were chosen by the mean \gls{prauc}
 lift over the dev years; choosing the best of several settings on the same years makes the dev results slightly
 optimistic, which is why the lockbox is kept apart.

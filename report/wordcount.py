@@ -2,7 +2,8 @@
 
 Not counted: cover, abstract, table of contents, figures, tables, equations, references and
 everything after \\appendix. Counted: headings and body text. A citation counts as two words
-(roughly "Author, year"), a cross-reference or number macro as one.
+(roughly "Author, year"), a cross-reference or number macro as one, an abbreviation (\\gls) as the
+words it prints.
 
 Usage: python wordcount.py [main.tex]  (from the folder that holds main.tex)
 Files whose names contain "abstract" are skipped as the abstract.
@@ -35,6 +36,30 @@ def number_macros(root):
     return re.findall(r"\\newcommand\{\\(\w+)\}", f.read_text()) if f.exists() else []
 
 
+def spell_abbreviations(text, body):
+    """Replace \\gls{key} and friends with the words they print: long and short form at the first
+    use (unless \\glsunset in the preamble), the short form after."""
+    arg = r"\{((?:[^{}]|\{[^{}]*\})*)\}"
+    abbrevs = {k: (s, l) for k, s, l in re.findall(r"\\newabbreviation\{(\w+)\}" + arg + arg, text)}
+    used = set(re.findall(r"\\glsunset\{(\w+)\}", text))
+
+    def words(m):
+        cmd, key = m.groups()
+        if key not in abbrevs:
+            return " " + key + " "
+        short, long = abbrevs[key]
+        if cmd == "glsxtrshort":
+            return f" {short} "
+        if cmd == "glsxtrlong":
+            return f" {long} "
+        if cmd == "glsxtrfull" or key not in used:
+            used.add(key)
+            return f" {long} ({short}) "
+        return f" {short} "
+
+    return re.sub(r"\\(gls|Gls|glspl|Glspl|glsxtrshort|glsxtrlong|glsxtrfull)\{(\w+)\}", words, body)
+
+
 def count(text, macros):
     for name in macros:
         text = re.sub(r"\\" + name + r"(\{\})?(?![A-Za-z])", " N ", text)
@@ -56,6 +81,7 @@ def main():
     text = expand(main_tex, root)
     body = text.split(r"\begin{document}", 1)[-1]
     body = re.split(r"\\appendix|\\printbibliography|\\bibliography\{", body)[0]
+    body = spell_abbreviations(text, body)
     macros = number_macros(root)
 
     # One count per \section, so the parts can be compared against any limits.

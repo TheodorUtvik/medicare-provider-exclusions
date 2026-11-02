@@ -5,19 +5,19 @@
 \label{sec:reflection}
 
 \paragraph{What the label measures.}
-The model predicts exclusion by the OIG, not fraud. Fraud that is never detected, or detected more than three years
+The model predicts exclusion by the \gls{oig}, not fraud. Fraud that is never detected, or detected more than three years
 after the billing year, counts as a negative, so the negatives contain an unknown number of fraudulent providers: a
 positive--unlabelled problem. Notebook 01 found that about half of the recently excluded fraud-type providers had
 stopped billing four or more years before their exclusion, so with a three-year window they never become positive.
 The consequence for evaluation is that every metric is measured against \emph{detected} fraud; a model that finds
-undetected fraud is counted as wrong. The reported recall is therefore a statement about finding providers the OIG
+undetected fraud is counted as wrong. The reported recall is therefore a statement about finding providers the \gls{oig}
 will act on, which is also the use case.
 
 \paragraph{Coverage.}
-Only \leieNpiSharePct\% of the exclusions carry an NPI, and most excluded people never bill Medicare Part B under
-their own NPI, so the label covers doctors and other billing providers only. The exclusion list holds current
+Only \leieNpiSharePct\% of the exclusions carry an \gls{npi}, and most excluded people never bill Medicare Part B under
+their own \gls{npi}, so the label covers doctors and other billing providers only. The exclusion list holds current
 exclusions; providers who were excluded and later reinstated are missing, which undercounts positives in the earlier
-years. CMS suppresses providers with ten or fewer Medicare patients, so they cannot be scored, and the data cover
+years. \gls{cms} suppresses providers with ten or fewer Medicare patients, so they cannot be scored, and the data cover
 traditional Medicare Part B only.
 
 \paragraph{Time and drift.}
@@ -28,7 +28,7 @@ ambiguity worth stating: a sudden fall in billing predicts exclusion, but part o
 investigation already under way (suspended payments, closure) rather than an early warning.
 
 \paragraph{Metrics.}
-PR-AUC was fixed as the primary metric before the results were known. With \nPositivesPerYearMin--\nPositivesPerYearMax{}
+\gls{prauc} was fixed as the primary metric before the results were known. With \nPositivesPerYearMin--\nPositivesPerYearMax{}
 positives per test year it proved unstable: a single positive near the top of the list can double it. Recall at a fixed share of the list was
 stable and is closer to how an audit works, so the results lead with it. A future study with this design should fix
 recall at a share of the list as the primary metric from the start.
@@ -48,7 +48,7 @@ and the report shows aggregates only.
 \paragraph{What I would do next.}
 Three very different model families reached the same result, which suggests that the limit lies in the data and the
 label rather than the algorithm. The most promising next steps add information rather than models: prescribing data
-(Medicare Part D) for the same providers; careful name matching to recover exclusions without an NPI; several years of
+(Medicare Part D) for the same providers; careful name matching to recover exclusions without an \gls{npi}; several years of
 each provider's history as features. On the modelling side, positive--unlabelled learning addresses the label noise
 directly, and an unsupervised anomaly detector would rank unusual billing without depending on who happened to be
 caught.
