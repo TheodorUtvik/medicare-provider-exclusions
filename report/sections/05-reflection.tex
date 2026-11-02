@@ -1,7 +1,55 @@
+% DRAFT written by Claude on 2026-11-02 from the decision log and notebooks 01-05, for Theodor to rewrite.
+% The fairness paragraph is completed after notebook 06.
 \section{Reflection and limitations}
 \label{sec:reflection}
-% TODO (week 45): Positive-unlabelled labels: "not excluded" is not "honest".
-% TODO: NPI coverage, reinstated providers missing, suppression, COVID drift in 2020.
-% TODO: Fairness across groups, and the ethics of ranking real, named providers.
-% TODO: Interpretability: can an investigator act on the explanation?
-% TODO: What I would do next, and what I learned.
+
+\paragraph{What the label measures.}
+The model predicts exclusion by the OIG, not fraud. Fraud that is never detected, or detected more than three years
+after the billing year, counts as a negative, so the negatives contain an unknown number of fraudulent providers: a
+positive--unlabelled problem. Notebook 01 found that about half of the recently excluded fraud-type providers had
+stopped billing four or more years before their exclusion, so with a three-year window they never become positive.
+The consequence for evaluation is that every metric is measured against \emph{detected} fraud; a model that finds
+undetected fraud is counted as wrong. The reported recall is therefore a statement about finding providers the OIG
+will act on, which is also the use case.
+
+\paragraph{Coverage.}
+Only \leieNpiSharePct\% of the exclusions carry an NPI, and most excluded people never bill Medicare Part B under
+their own NPI, so the label covers doctors and other billing providers only. The exclusion list holds current
+exclusions; providers who were excluded and later reinstated are missing, which undercounts positives in the earlier
+years. CMS suppresses providers with ten or fewer Medicare patients, so they cannot be scored, and the data cover
+traditional Medicare Part B only.
+
+\paragraph{Time and drift.}
+The rolling-origin design and the lockbox test the model the way it would be used, on later years. The dev years
+include 2020, when COVID changed billing for everyone, and the lockbox years 2021--2022 come after it. The models held
+up on them with only the small drop expected from tuning on the dev years. The year-over-year features carry an
+ambiguity worth stating: a sudden fall in billing predicts exclusion, but part of that signal may reflect an
+investigation already under way (suspended payments, closure) rather than an early warning.
+
+\paragraph{Metrics.}
+PR-AUC was fixed as the primary metric before the results were known. With \nPositivesPerYearMin--\nPositivesPerYearMax{}
+positives per test year it proved unstable: a single positive near the top of the list can double it. Recall at a fixed share of the list was
+stable and is closer to how an audit works, so the results lead with it. A future study with this design should fix
+recall at a share of the list as the primary metric from the start.
+
+\paragraph{Fairness.}
+% TODO (notebook 06): which groups are over- or under-flagged.
+The share of low-income (dual-eligible) patients was tested as a feature and left out: it did not improve recall but
+concentrated the list on providers serving poor patients. Even without it, a large share of the list comes from the
+providers with the most low-income patients, partly because that group has a higher rate of later exclusion. Whether
+that reflects more fraud, or more enforcement attention, cannot be told from these data.
+
+\paragraph{Ethics and use.}
+The output ranks real providers, and every top-5\% list consists overwhelmingly of providers who will never be
+excluded. It is a way to choose whom to review first, not evidence against anyone. Provider names were never loaded,
+and the report shows aggregates only.
+
+\paragraph{What I would do next.}
+Three very different model families reached the same result, which suggests that the limit lies in the data and the
+label rather than the algorithm. The most promising next steps add information rather than models: prescribing data
+(Medicare Part D) for the same providers; careful name matching to recover exclusions without an NPI; several years of
+each provider's history as features. On the modelling side, positive--unlabelled learning addresses the label noise
+directly, and an unsupervised anomaly detector would rank unusual billing without depending on who happened to be
+caught.
+
+% TODO (Theodor): what I learned, in my own words (2-4 sentences).

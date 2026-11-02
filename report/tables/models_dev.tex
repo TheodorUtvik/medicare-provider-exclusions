@@ -1,6 +1,7 @@
 \begin{table}
 \caption{Tuned models on the dev folds (test years 2018--2020): mean over folds with 95\% bootstrap CIs.}
 \label{tab:models-dev}
+\begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{lccc}
 \toprule
  & PR-AUC lift [95\% CI] & Recall top 1\%, \% [CI] & Recall top 5\%, \% [CI] \\
@@ -11,4 +12,5 @@ Logistic regression (tuned) & 13.43 [10.54, 19.93] & 22.1 [17.2, 26.2] & 48.3 [4
 Random forest (tuned) & 18.00 [13.01, 37.65] & 23.2 [18.5, 27.4] & 49.1 [43.3, 54.2] \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \end{table}

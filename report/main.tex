@@ -13,6 +13,9 @@
 \usepackage[round,authoryear]{natbib}
 \usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
+\usepackage{etoolbox}
+\usepackage{adjustbox}  % generated tables shrink to the text width when too wide
+\AtBeginEnvironment{table}{\small}  % generated tables in a slightly smaller font, so wide ones fit
 
 \graphicspath{{figures/}}
 

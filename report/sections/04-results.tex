@@ -1,8 +1,83 @@
+% DRAFT written by Claude on 2026-11-02 from notebooks 03-05, for Theodor to rewrite in his own words.
+% Every number is a macro from tables/numbers.tex. Sections 4.4-4.6 wait for notebook 06 (run on the evening of
+% 2026-11-02); their TODO lines say what goes there.
 \section{Results}
 \label{sec:results}
-% TODO (week 45): Dev-fold comparison table (mean and sd across folds, generated).
-% TODO: Lockbox results for 2021--2022 with confidence intervals; PR curves; precision at k.
-% TODO: Calibration.
-% TODO: What drives the predictions (permutation importance / SHAP, partial dependence).
-% TODO: Where the model fails: error slices by specialty, state, rural/urban (RUCA), individual vs organisation.
-% TODO: Robustness: all-reasons label, 2- and 5-year windows.
+
+\subsection{Model development on the dev years}
+On the dev years 2018--2020 the peer-percentile rule, ranking providers by payment per patient against their
+specialty, catches \recallTopFivePctRulePayment{} [\recallTopFivePctRulePaymentLo, \recallTopFivePctRulePaymentHi] of
+the later-excluded providers in the top 5\% of its list, four times the 5\% a random list would catch. A logistic
+regression on the raw billing features does no better than this rule. Two steps closed the gap: comparing each
+provider with the peers in their specialty, and features v1, which split drug from medical payments and add the
+change from the provider's previous year. With features v1 the three model families reach similar results
+(Table~\ref{tab:models-all-dev}, Figure~\ref{fig:models-all}): the tuned logistic regression catches
+\recallTopFivePctLogregTuned{} [\recallTopFivePctLogregTunedLo, \recallTopFivePctLogregTunedHi] in the top 5\%, the
+random forest \recallTopFivePctForestTuned{} [\recallTopFivePctForestTunedLo, \recallTopFivePctForestTunedHi] and
+gradient boosting \recallTopFivePctBoostingTuned{} [\recallTopFivePctBoostingTunedLo,
+\recallTopFivePctBoostingTunedHi]. The paired differences between them all include zero.
+
+\input{tables/models_all_dev}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.85\linewidth]{models_all_recall_curve}
+  \caption{Share of each dev year's later-excluded providers caught when auditing the top $x\%$ of the ranked list
+  (mean of 2018--2020). The dashed line is a random list.}
+  \label{fig:models-all}
+\end{figure}
+
+Gradient boosting has the highest PR-AUC lift (\prAucLiftBoostingTuned{} against \prAucLiftForestTuned{} for the
+forest), but the lead rests on a single year and does not survive a change of random seed. PR-AUC averages precision
+over the ranks of the positives, so with \nPositivesPerYearMin--\nPositivesPerYearMax{} positives per year one positive placed
+at the very top of the list can move it by a large amount. Recall at a fixed share of the list is far more stable, and the comparison below
+leads with it.
+
+\subsection{Model choice and sensitivity}
+The random forest was chosen as the headline model, with the logistic regression as the benchmark: the forest had
+the best recall in the top 5\% and top 1\%, and boosting's PR-AUC lead was not robust. Before freezing it, every
+setting of the forest was changed one at a time (Table~\ref{tab:forest-sensitivity}), with a rule fixed in advance:
+a change replaces the chosen setting only if it is clearly better on one metric and not worse on the other. No change
+met the rule. Plain bagging (every split may use every feature) and very small leaves were clearly worse, which is the
+variance argument for random forests in practice. All other changes stayed within the range produced by refitting the
+same forest with other random seeds (\forestSeedRecallFiveMin--\forestSeedRecallFiveMax{} in the top 5\%).
+
+\input{tables/forest_sensitivity}
+
+\subsection{Final evaluation on the lockbox years}
+The frozen models were evaluated once on 2021 and 2022, which played no part in any choice
+(Table~\ref{tab:lockbox}, Figure~\ref{fig:lockbox}). The random forest catches \lockboxRecallFiveForest{}
+[\lockboxRecallFiveForestLo, \lockboxRecallFiveForestHi] of the later-excluded providers in the top 5\% of its list and
+\lockboxRecallOneForest{} in the top 1\%; the logistic regression \lockboxRecallFiveLogreg{}
+[\lockboxRecallFiveLogregLo, \lockboxRecallFiveLogregHi] and \lockboxRecallOneLogreg{}; the rule
+\lockboxRecallFiveRule{} and \lockboxRecallOneRule{}. Both models catch about twice as many as the rule in the top 5\%
+and nearly three times as many in the top 1\%, while the two models remain statistically tied, as on the dev years.
+Their dev results were a few points higher, in line with the optimism of choosing settings on the dev years.
+
+\input{tables/lockbox_results}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.85\linewidth]{lockbox_recall_curve}
+  \caption{Lockbox years 2021--2022: share of later-excluded providers caught when auditing the top $x\%$ of the
+  list.}
+  \label{fig:lockbox}
+\end{figure}
+
+For an auditor, a top-5\% list holds one later-excluded provider per
+\lockboxReviewsPerHitForest{} reviewed, against one per \lockboxReviewsPerHitRandom{} for a random list. The ranking is
+well ordered: the share of later-excluded providers falls steadily from the top of the list to the bottom. The
+forest's raw scores are not probabilities, since class weights and negative subsampling shift them; the ranking, not
+the score, is what the audit uses.
+
+\subsection{What drives the ranking}
+% TODO (notebook 06 §2-3): permutation importance by feature group for both models (Figure importance_groups,
+% Table importance_groups); the strongest groups; whether specialty matters a lot; the logistic regression's
+% coefficient signs.
+
+\subsection{Where the model fails, and fairness}
+% TODO (notebook 06 §4): Table fairness_slices; over- or under-flagged specialties, states, rural vs urban,
+% individual vs organisation; the low-income concentration and how to read it (that fifth has a higher positive rate).
+
+\subsection{Robustness to the label definition}
+% TODO (notebook 06 §5): Table robustness; all-reasons label, 2- and 5-year windows, dropping late-excluded providers.
