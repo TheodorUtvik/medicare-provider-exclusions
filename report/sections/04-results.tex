@@ -1,7 +1,6 @@
 % !TEX root = ../main.tex
 % DRAFT written by Claude on 2026-11-02 from notebooks 03-05, for Theodor to rewrite in his own words.
-% Every number is a macro from tables/numbers.tex. Sections 4.4-4.6 wait for notebook 06 (run on the evening of
-% 2026-11-02); their TODO lines say what goes there.
+% Every number is a macro from tables/numbers.tex. Sections 4.4-4.6 drafted from notebook 06 on 2026-11-02.
 \section{Results}
 \label{sec:results}
 
@@ -72,13 +71,57 @@ forest's raw scores are not probabilities, since class weights and negative subs
 the score, is what the audit uses.
 
 \subsection{What drives the ranking}
-% TODO (notebook 06 §2-3): permutation importance by feature group for both models (Figure importance_groups,
-% Table importance_groups); the strongest groups; whether specialty matters a lot; the logistic regression's
-% coefficient signs.
+Permutation importance measures how much a model relies on a feature. The feature's values are shuffled across the
+providers of a lockbox year, which breaks its link to the label but keeps its distribution, and the drop in top-5\%
+recall is recorded. Correlated features share credit, so related features were shuffled together as groups
+(Figure~\ref{fig:importance}). Both models rely most on the change from the provider's previous year: shuffling the
+year-over-year features costs the forest \importanceTopGroupDrop{} and the logistic regression
+\importanceYoyDropLogreg{} percentage points. The forest spreads the rest of its weight evenly over services and
+payments per patient, the number of patients, the patients' risk scores and age, and the drug share, and hardly uses
+specialty (\importanceSpecialtyDropForest{} points). It can recover the specialty context from the peer percentiles,
+which are computed within each specialty. The logistic regression, which can only add effects, leans on specialty
+(\importanceSpecialtyDropLogreg{} points). Its coefficients point the same way: more services per patient and more
+patients raise the predicted risk, while a higher drug share and a rise in patients from the previous year lower it.
+The spread across repeats is several points, so only the order of the leading groups is clear.
+
+\begin{figure}[t]
+  \caption{Permutation importance on the lockbox years: drop in recall in the top 5\% (percentage points) when a
+  group of related features is shuffled. Bars show the spread across repeats and years.}
+  \label{fig:importance}
+  \centering
+  \includegraphics[width=0.85\linewidth]{importance_groups}
+\end{figure}
 
 \subsection{Where the model fails, and fairness}
-% TODO (notebook 06 §4): Table fairness_slices; over- or under-flagged specialties, states, rural vs urban,
-% individual vs organisation; the low-income concentration and how to read it (that fifth has a higher positive rate).
+The forest's lockbox lists were split by specialty, state, rural or urban location (RUCA codes), individual or
+organisation, and the share of low-income (dual-eligible) patients (Table~\ref{tab:slices}). Two questions were asked
+of each group: is it on the list in proportion to its share of the later-excluded providers, and what share of its
+own positives does the list catch? Pooled over both years, the overall recall is \sliceRecallPooledForest.
+
+For rural and urban providers, individuals and organisations, and the fifths of low-income share, each group's share
+of the list is close to its share of the positives. The fifth with the most low-income patients holds
+\sliceDualHighProviders{} of the providers but \sliceDualHighPositives{} of the positives and \sliceDualHighList{} of
+the list: it is flagged often, but in line with its positives. Recall differs more. The list catches
+\sliceRecallRural{} of the \slicePosRural{} rural positives against \sliceRecallUrban{} of the urban ones, and
+\sliceDualLowRecall{} of the \sliceDualLowPositives{} positives in the fifth with the fewest low-income patients
+against \sliceDualHighRecall{} in the fifth with the most. The model is better at finding later-excluded providers who
+serve many poor patients than those who serve few. Among specialties, nurse practitioners make up \sliceNurseList{} of
+the list but \sliceNursePositives{} of the positives, and chiropractors are under-flagged, with a recall of
+\sliceChiroRecall{} of \sliceChiroPositives{} positives. Recall by state varies widely, but each state has few
+positives. The logistic regression fails in mostly the same places. Every group here has few positives, so
+differences of ten or twenty points can arise by chance.
+
+\input{tables/fairness_slices}
 
 \subsection{Robustness to the label definition}
-% TODO (notebook 06 §5): Table robustness; all-reasons label, 2- and 5-year windows, dropping late-excluded providers.
+The label is a choice (Section~\ref{sec:data}). The frozen forest's settings were retrained and scored on the dev
+years under four other definitions (Table~\ref{tab:robustness}): any exclusion reason instead of fraud types only, a
+window of 2 or 5 years instead of 3, and training without providers who were excluded for fraud only after their
+window (negatives that are known to be wrong). Top-5\% recall stays close to the main label's
+\robustMainRecallFive: \robustAllReasonsRecallFive{} with any exclusion reason, \robustWindowTwoRecallFive{} with a
+2-year window and \robustDropLateRecallFive{} without the late-excluded providers. Only the 5-year window is lower
+(\robustWindowFiveRecallFive), and it is not a like-for-like comparison: a longer window needs a longer gap between
+training and test years, which leaves one to three training years, and the earliest of them has no year-over-year
+features. The conclusions do not hinge on the label definition.
+
+\input{tables/robustness}

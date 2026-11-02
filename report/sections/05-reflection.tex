@@ -34,11 +34,14 @@ stable and is closer to how an audit works, so the results lead with it. A futur
 recall at a share of the list as the primary metric from the start.
 
 \paragraph{Fairness.}
-% TODO (notebook 06): which groups are over- or under-flagged.
 The share of low-income (dual-eligible) patients was tested as a feature and left out: it did not improve recall but
-concentrated the list on providers serving poor patients. Even without it, a large share of the list comes from the
-providers with the most low-income patients, partly because that group has a higher rate of later exclusion. Whether
-that reflects more fraud, or more enforcement attention, cannot be told from these data.
+concentrated the list on providers serving poor patients. Even without it, the fifth of providers with the most
+low-income patients makes up \sliceDualHighList{} of the list, because it holds \sliceDualHighPositives{} of the
+later-excluded providers (Section~\ref{sec:results}). Whether that reflects more fraud, or more enforcement attention,
+cannot be told from these data; a model trained on past enforcement learns its focus too. The errors are also uneven:
+the list misses more of the later-excluded providers in rural areas and among providers with few low-income patients.
+An audit team using the list should know where it is weaker, and the gaps should be checked again on new years, since
+each group has few positives.
 
 \paragraph{Ethics and use.}
 The output ranks real providers, and every top-5\% list consists overwhelmingly of providers who will never be

@@ -1,0 +1,18 @@
+\begin{table}
+\caption{Robustness of the random forest to the label definition (dev folds 2018--2020, mean).}
+\label{tab:robustness}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lrrr}
+\toprule
+ & Positives per test year & PR-AUC lift & Recall top 5\%, \% \\
+Label variant &  &  &  \\
+\midrule
+main & 122.3 & 18.0 & 49.1 \\
+all reasons & 248.3 & 21.3 & 47.0 \\
+window 2 years & 61.0 & 25.8 & 49.4 \\
+window 5 years & 301.0 & 11.6 & 43.3 \\
+drop late-excluded & 122.3 & 16.7 & 50.7 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
