@@ -44,8 +44,10 @@ unusual billing and serves as a test of robustness to drift.
   \forestBestLeaf{} rows per leaf, \texttt{max\_features} $=$ \forestBestMaxFeatures).
   % TODO (week 44): gradient boosting (HistGradientBoostingClassifier).
 \end{description}
-Support vector machines and $k$-nearest neighbours are not used: both scale poorly to millions of rows, and $k$NN's
-distances are dominated by the many billing features that do not matter.
+Support vector machines and $k$-nearest neighbours are not used. A kernel SVM and $k$NN both scale poorly to the
+hundreds of thousands of rows in each training set, and $k$NN's distances are dominated by the many billing features
+that do not matter. A linear SVM would scale, but it fits the same kind of linear boundary as the logistic regression,
+and the random forest and gradient boosting already capture non-linear patterns and interactions.
 
 \subsection{Class imbalance}
 With one positive in about \nOneInProviders{} rows, a model trained naively learns to predict ``no'' for everyone. Two

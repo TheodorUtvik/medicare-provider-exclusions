@@ -6,12 +6,12 @@
 \label{sec:problem}
 
 Medicare, the US federal health insurance mainly for people aged 65 and over, paid between
-\$\paymentsBnFirstYear{} billion (2013) and \$\paymentsBnLastYear{} billion (2022) a year to the
+\$\paymentsBnFirstYear{} billion (2013) and \$\paymentsBnLastYear{} billion (2022) a year to the 
 \nProvidersPerYearMin{}--\nProvidersPerYearMax{} doctors, therapists and other providers who billed its Part B
-programme (Section~\ref{sec:data}). Some of these providers bill for services that
+programme (Section~\ref{sec:data}). Some of these providers bill for services that %Add that it is a trust-based system due to the amount of providers. 
 were never delivered, were not needed, or were paid for with kickbacks. When the Office of Inspector General (OIG) of
 the US Department of Health and Human Services establishes such conduct, it can \emph{exclude} the provider: an
-excluded provider may no longer be paid by Medicare or Medicaid \citep{oig_leie}. Exclusions come years after the
+excluded provider may no longer be paid by Medicare or Medicaid \citep{oig_leie}. Exclusions come years after the %are they also banned from doing practioniong generally? tell me in chat session
 conduct, after investigations and often criminal convictions.
 
 \paragraph{What is predicted.}
@@ -19,7 +19,7 @@ This project predicts, for each provider and billing year, whether that provider
 fraud-related reason in the following three years:
 
 \begin{quote}
-\textbf{One row} is one provider in one billing year $t$. The row is \textbf{positive} if the OIG excludes the
+\textbf{One row} is one provider in one billing year $t$. The row is \textbf{positive} if the OIG excludes the %all words like OIG (shortened words needing explanaiton) should be clickable and take the user to a vocab
 provider for a fraud-related reason (Section~\ref{sec:data}) in calendar year $t+1$, $t+2$ or $t+3$, and
 \textbf{negative} otherwise. The model sees only how the provider billed Medicare in year $t$ (and, for changes, in
 year $t-1$).
@@ -43,10 +43,10 @@ are so rare, almost every provider on any list is a false alarm, and accuracy is
 everyone is right 99.99\% of the time). What matters is how many of the year's positives end up near the top of the
 list, which is what the metrics in Section~\ref{sec:method} measure.
 
-\paragraph{Questions.}
+\paragraph{Questions.} % Better to write: "The problems as questions"? Or something like it. 
 \begin{enumerate}
   \item Can a provider's billing data rank providers by their risk of a fraud exclusion better than chance?
   \item Does machine learning beat a simple rule an auditor could apply by hand: ranking providers by how much they
-        bill per patient compared with others in their specialty?
-  \item Does the result hold on later years that played no part in building the model?
+        bill per patient compared with others in their specialty? %bringing up specialty thing here. DId we talk about it before, or does it come later. WE wrtie it like some implicit statement, but it may not be to the reader. they might question the billing to speicalty link
+  \item Does the result hold on later years that played no part in building the model? %Did not get any wow factor reading this quesiton, its a little bland. 
 \end{enumerate}
