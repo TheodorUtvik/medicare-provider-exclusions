@@ -1,78 +1,117 @@
 % !TEX root = ../main.tex
 % DRAFT written by Claude on 2026-10-19 at Theodor's request, from notebooks 02-04 and the decision log.
-% Theodor: rewrite it in your own words before submission. Numbers are macros from tables/numbers.tex.
-% Still open in decisions.md: audit capacity (top 5%/1%) and primary metric (PR-AUC lift) are Claude's proposals
-% awaiting Theodor; gradient boosting (week 44) is not written yet.
+% Revised by Claude on 2026-11-04 at Theodor's request: his comments answered, past tense for what was done,
+% validation/test wording. Theodor: rewrite it in your own words before submission. Numbers are macros from tables/numbers.tex,
+% except the subsampling check in 3.3 (notebook 04, section 2), which is typed in.
+% Still open in decisions.md: audit capacity (top 5%/1%) is Claude's proposal awaiting Theodor.
 \section{Methodology}
 \label{sec:method}
 
 \subsection{Validation that respects time}
 The model is meant to rank providers in a year it has never seen, using only what was known before. Random $k$-fold
 cross-validation would break this twice: it would train on later years to predict earlier ones, and it would put the
-same provider, and the same exclusion, on both sides of the split. The validation therefore uses a \emph{rolling
-origin} (Figure~\ref{fig:timeline}): to test on billing year $T$, a model is trained on billing years 2013 to
-$T-3$, with the training window expanding as $T$ moves forward.
+same provider, and the same exclusion, on both sides of the split. The validation therefore used a \emph{rolling
+origin} (Figure~\ref{fig:timeline}): to validate on billing year $T$, a model was trained on billing years 2013 to
+$T-3$, with the training window expanding as $T$ moved forward. One validation year with its training years is a
+\emph{fold}.
 
-The gap follows from the label. A row from year $s$ asks whether the provider is excluded in $s+1$ to $s+3$, so its %"The gap follows from the label", just saying from the label seems indescriiptive. Should we describe better what label is here?
-answer is only complete at the end of $s+3$. Training on years up to $T-3$ means every training answer is known by the
-test year, and no exclusion counts both as a training and as a test label. A two-year gap, which the publication lag
-of the \gls{cms} files might seem to allow, would put exclusions in year $T+1$ on both sides.
+The gap follows from the label (Section~\ref{sec:data}). A row from billing year $s$ is positive if the provider is
+excluded for fraud in $s+1$ to $s+3$, so its answer is only complete at the end of $s+3$. Training on years up to
+$T-3$ meant that every training answer was known by the validation year, and that no exclusion counted both as a
+training and as a validation label. Training on years up to $T-2$, which the publication lag of the \gls{cms} files
+might seem to allow, would have put exclusions in year $T+1$ on both sides.
 
-Three \emph{dev} test years (2018, 2019 and 2020; positives per year in Table~\ref{tab:panel-by-year}) are used for %  i forgot what we meant by dev test years. is it common wording in machine learning academically?
-every choice: features, settings and models. The last two complete years, 2021 and 2022, are a \emph{lockbox}: they are not %Did we agree on changing to test instead of lockbox?
-loaded until the model is frozen, and are then evaluated once (Section~\ref{sec:results}). 2020 is a COVID year with
-unusual billing and serves as a test of robustness to drift.
+Three validation years (2018, 2019 and 2020; positives per year in Table~\ref{tab:panel-by-year}) were used for every
+choice: features, settings and models. The last two complete years, 2021 and 2022, are the test years. They were not
+loaded until the models were frozen, and were then evaluated once (Section~\ref{sec:results}), so that the final result
+is free of the optimism that comes from choosing the best of several settings on the same data. 2020 is a COVID year with
+unusual billing and served as a test of robustness to drift.
 
 \begin{figure}[t]
-  \caption{Rolling-origin validation. Each row is one experiment: train on the blue years, skip the gap in which the
-  last training year's labels are still open, test on the following year. The lockbox years are evaluated once.}
+  \caption{Rolling-Origin Validation Folds}
   \label{fig:timeline}
   \centering
   \includegraphics[width=\linewidth]{validation_timeline}
-\end{figure} %can you make a artifact visualising this diagram in some good way for me
+  \floatnote{Each row is one experiment: the model is trained on the blue years, the gap in which the last
+  training year's labels are still open is skipped, and the model is evaluated on the following year. The test
+  years are evaluated once.}
+\end{figure}
 
 \subsection{Baselines and models}
 \begin{description}
   \item[Random ranking.] The floor: its \glsxtrshort{prauc} equals the base rate, and its recall in the top $x\%$ is $x\%$.
-  \item[Peer-percentile rules.] Providers ranked by payment per patient, or services per patient, as a percentile
-  within their specialty and year: what an auditor could do by hand, and the benchmark machine learning has to beat. %Should we explain here why we go for percentile?
-  \item[Logistic regression] \citep[ch.~4]{islp} on standardised features with an L2 penalty, missing values imputed %Shuold the cite come before the rest of the text? IS that APA 7 style? I dont know this, so just tell me. 
-  with the training median plus a missing flag, and the specialty one-hot encoded. The penalty strength was tuned
-  ($C=\logregBestC$).
-  \item[Random forest] \citep{breiman_2001}, \citep[ch.~8]{islp}: 300 trees, each reweighting its bootstrap sample to
-  balance the classes, with the minimum leaf size and the share of features considered per split tuned (chosen: %by saying minimum leaf size here, do we mean the mininmum in what the. schickit learn will allwo? or somethign else? 
-  \forestBestLeaf{} rows per leaf, \texttt{max\_features} $=$ \forestBestMaxFeatures). %share of featuers considered per split tuned. Would it be better to also give a method for how that was done?
-  % TODO (week 44): gradient boosting (HistGradientBoostingClassifier). %is this a todo? have we not done it? 
+  \item[Peer-percentile rules.] Providers were ranked by payment per patient, or services per patient, as a percentile
+  within their specialty and year. Specialties differ widely in what they bill per patient, so a percentile compares
+  each provider with others doing the same work (the same reason as for the peer-percentile features in
+  Section~\ref{sec:data}). The rule is what an auditor could do by hand, and the benchmark machine learning has to beat.
+  \item[Logistic regression.] A logistic regression \citep[chap.~4]{islp} on standardised features with an L2 penalty,
+  missing values imputed with the training median plus a missing-value flag, and the specialty one-hot encoded. The
+  penalty strength was tuned: $C$, the inverse of the penalty, was chosen from 0.0003, 0.001, 0.003, 0.01, 0.1 and 1
+  by the mean \gls{prauc} lift over the validation folds ($C=\logregBestC$).
+  \item[Random forest.] A random forest \parencites{breiman_2001}[chap.~8]{islp} of 300 trees, each reweighting its
+  bootstrap sample to balance the classes. Two settings were tuned. The minimum leaf size is the fewest training rows a
+  leaf of a tree may hold: larger leaves give smoother trees that overfit less. The share of features considered at each
+  split sets how different the trees are from one another: a smaller share gives more different trees. Minimum leaf
+  sizes of 20, 50 and 200 rows were combined with the square root of the number of features or a share of 0.3, and the
+  best of the six combinations by the mean \gls{prauc} lift was chosen: \forestBestLeaf{} rows per leaf and a share of
+  \forestBestMaxFeatures{}.
+  \item[Gradient boosting.] Gradient boosting \citep[sec.~8.2.3]{islp} builds trees one after another, each fitting
+  what the previous ones got wrong, with every tree's contribution shrunk by a learning rate. It was fitted with
+  scikit-learn's \texttt{HistGradientBoostingClassifier}. Eighty settings were compared by the mean \gls{prauc} lift
+  over the validation folds: learning rate 0.03 or 0.1, 7 or 15 leaves per tree, a minimum of 50 or 200 rows per leaf,
+  class weights or none, and 50 to 500 trees. The best was a learning rate of 0.03, 15 leaves, 50 rows per leaf, no
+  class weights and 500 trees.
 \end{description}
-Support vector machines and $k$-nearest neighbours are not used. A kernel SVM and $k$NN both scale poorly to the %"are not used" or "were ont used"?
+Support vector machines and $k$-nearest neighbours were not used. A kernel SVM and $k$NN both scale poorly to the
 hundreds of thousands of rows in each training set, and $k$NN's distances are dominated by the many billing features
 that do not matter. A linear SVM would scale, but it fits the same kind of linear boundary as the logistic regression,
 and the random forest and gradient boosting already capture non-linear patterns and interactions.
 
 \subsection{Class imbalance}
-With one positive in about \nOneInProviders{} rows, a model trained naively learns to predict ``no'' for everyone. Two %here we say about, but then give a precise numer. is that bad standard in report writing?
-standard remedies are combined \citep{he_garcia_2009}. In the training years only, every positive is kept and a random
-10\% of the negatives; the test years are never subsampled. The remaining imbalance is handled with class weights. %Explain to me what subsampling is. 
-Subsampling made fitting about ten times faster and did not change the ranking: a logistic regression trained on all
-rows and on the subsample scored the same on the dev years (notebook 04, §2). Subsampling does shift the predicted %Does the project description say anything about delivering th enotebooks, or only a report?
-probabilities upwards; they can be mapped back with the correction of \citet{dalpozzolo_2015}, which matters for %will the reader understnad what correciton method is used whenwe say ack with the correction of Dal Pozzolo et al. (20
-calibration (Section~\ref{sec:results}) but not for the ranking metrics. %should we say WHy for not ranking metrics?
+With one positive in every \nOneInProviders{} rows, a model trained naively learns to predict ``no'' for everyone. Two
+standard remedies were combined \citep{he_garcia_2009}. The first is undersampling: in the training years only, every
+positive was kept together with a random 10\% of the negatives, which makes the training set smaller and the classes
+less lopsided. The validation and test years were never subsampled. The second is class weights, which make a mistake
+on a positive count more in the model's loss than a mistake on a negative, and which handle the imbalance that remains.
+
+Undersampling made fitting about ten times faster and did not change the ranking: a logistic regression trained on all
+rows and on the subsample scored the same on the validation years (\gls{prauc} lift 10.7 and 10.8, recall in the top
+5\% 44.3\% and 44.1\%, mean of the three folds). It does shift the predicted probabilities upwards, because the model
+sees far fewer negatives than exist. For a model trained without class weights, a predicted probability $p$ can be
+mapped back to the full-data scale with $p' = \beta p / (\beta p - p + 1)$, where $\beta = 0.1$ is the share of
+negatives kept \citep{dalpozzolo_2015}. The mapping is strictly increasing in $p$, so it leaves the order of the
+providers unchanged, and with it every ranking metric. It matters only when the scores are read as probabilities,
+which the audit does not require.
 
 \subsection{Metrics and tuning}
-Because the use is a ranking for audits, the metrics describe the top of the list. The primary metric is the
-\gls{prauc}, reported as a lift over the base rate (random $=1$), since its raw value is
-tiny. To make it concrete, the report also gives the \emph{recall in the top 5\%} and \emph{top 1\%} of each year's %here we say top 1 and 5%, but is it obvious to the reader what top perecnt for a provider means/what the top ranjking actaully is based on
-providers: the share of the year's later-excluded providers that an audit of that many providers would reach. A fixed
-list length such as the top 100 or 1,000 was dropped: at this base rate such a list holds zero to two positives for
-every method, too few to tell methods apart. \gls{rocauc} is reported as a secondary measure; it rewards improvements in
-the middle of the list, which an audit never reaches. Accuracy is not used. %accuracy is not used. Should we not explain this?? 
+Because the use is a ranking for audits, the metrics describe the top of the list. In each year, the providers were
+ranked by the model's score, its estimate of how likely the provider is to be excluded in the next three years, and an
+audit was assumed to review the highest-scored providers first. The primary metric was the \gls{prauc}, reported as a
+lift over the base rate (the share of positives, so that random $=1$), since its raw value is tiny. To make it
+concrete, the report also gives the \emph{recall in the top 5\%} and \emph{top 1\%} of each year's providers: the
+share of the year's later-excluded providers that an audit of the 5\% or 1\% of providers with the highest scores would
+reach. With \nProvidersPerYearMin--\nProvidersPerYearMax{} providers a year, the top 5\% is between roughly 48,000 and
+62,000 providers. A fixed list length such as the top 100 or 1,000 was dropped: at this base rate such a list holds
+zero to two positives for every method, too few to tell methods apart. \gls{rocauc} is reported as a secondary
+measure; it rewards improvements in the middle of the list, which an audit never reaches. Accuracy was not used: a
+model that predicts ``no'' for everyone is right 99.99\% of the time (Section~\ref{sec:problem}), so accuracy would
+rank it above every useful model.
 
-Each metric is computed per dev year and averaged. Its uncertainty comes from a paired Poisson bootstrap: every %is poisson bootstrap something we learned in the course(noraml in academic machine learning?) Will i be able to explain it well?
-provider of a test year receives a random weight, the metrics of all methods are recomputed on the same weights, and
-this is repeated 500 times. Because the methods share each replicate, the confidence interval of a \emph{difference} %Why 500 times? what does 500 mean?
-between two methods is much narrower than comparing two separate intervals. Settings were chosen by the mean \gls{prauc} %Should we eplain why we choose the settings by mean PR-AUC lfit? 
-lift over the dev years; choosing the best of several settings on the same years makes the dev results slightly
-optimistic, which is why the lockbox is kept apart.
+Each metric was computed per validation year and averaged over the three folds. Its uncertainty was estimated with a
+paired bootstrap, which recomputes the metric on many resampled versions of the data to see how much it varies
+\citep[chap.~5]{islp}. The ordinary bootstrap draws the providers of a year with replacement. Here the same was done
+with weights: every provider of the year received a random weight drawn from a Poisson distribution with mean 1, which
+behaves like resampling with replacement in large samples and is cheap to compute. The metrics of all methods were
+recomputed on the same weights, which is what \emph{paired} means, and this was repeated 500 times. The 95\%
+confidence interval is the range between the 2.5th and 97.5th percentiles of the 500 averaged values. The models were
+not refitted in each replicate, so the interval shows how much the metric would move with a different sample of
+providers and fraud cases, not how much it would move with a different training run. Because the methods share each
+replicate, the confidence interval of a \emph{difference} between two methods is much narrower than comparing two
+separate intervals.
+% TODO (Theodor): why 500 replicates? Waiting for the answer from the Gantt chart session.
 
-
-% It is very important in report writnig that we do not only state statements, but also give and explanaiton and show empirical evidence. 
+Settings were chosen by the mean \gls{prauc} lift over the validation years. The \gls{prauc} was fixed as the primary
+metric before the results were known, and switching to another metric after seeing them would have looked like picking
+the metric to fit the result. Unlike recall at a fixed share of the list, it also uses the whole ranking rather
+than a single cut-off. Choosing the best of several settings on the same years makes the validation results
+slightly optimistic, which is why the test years were kept apart.

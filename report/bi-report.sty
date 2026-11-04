@@ -75,6 +75,8 @@
 \RequirePackage{caption}
 \captionsetup{labelfont=bf, labelsep=newline, textfont=it, justification=raggedright,
               singlelinecheck=false, position=top, skip=4pt}
+% Floats stay inside their own section, so a table never appears above the heading of the section that refers to it
+\RequirePackage[section]{placeins}
 \newcommand{\floatnote}[1]{\par\vspace{4pt}{\raggedright\small\textit{Note.}\ #1\par}}
 % siunitx, if loaded, typesets numbers in the text font instead of the maths font
 \AtBeginDocument{\@ifpackageloaded{siunitx}{\sisetup{mode=match}}{}}

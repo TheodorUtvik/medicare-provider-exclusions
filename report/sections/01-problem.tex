@@ -9,7 +9,7 @@ Medicare, the US federal health insurance mainly for people aged 65 and over, pa
 \$\paymentsBnFirstYear{} billion (2013) and \$\paymentsBnLastYear{} billion (2022) a year to the 
 \nProvidersPerYearMin{}--\nProvidersPerYearMax{} doctors, therapists and other providers who billed its Part B
 programme (Section~\ref{sec:data}). Some of these providers bill for services that %Add that it is a trust-based system due to the amount of providers. 
-were never delivered, were not needed, or were paid for with kickbacks. When the Office of Inspector General (OIG) of
+were never delivered, were not needed, or were paid for with kickbacks. When the \gls{oig} of
 the US Department of Health and Human Services establishes such conduct, it can \emph{exclude} the provider: an
 excluded provider may no longer be paid by Medicare or Medicaid \citep{oig_leie}. Exclusions come years after the %are they also banned from doing practioniong generally? tell me in chat session
 conduct, after investigations and often criminal convictions.
@@ -19,7 +19,7 @@ This project predicts, for each provider and billing year, whether that provider
 fraud-related reason in the following three years:
 
 \begin{quote}
-\textbf{One row} is one provider in one billing year $t$. The row is \textbf{positive} if the OIG excludes the %all words like OIG (shortened words needing explanaiton) should be clickable and take the user to a vocab
+\textbf{One row} is one provider in one billing year $t$. The row is \textbf{positive} if the \gls{oig} excludes the
 provider for a fraud-related reason (Section~\ref{sec:data}) in calendar year $t+1$, $t+2$ or $t+3$, and
 \textbf{negative} otherwise. The model sees only how the provider billed Medicare in year $t$ (and, for changes, in
 year $t-1$).
@@ -27,7 +27,7 @@ year $t-1$).
 
 For example, a doctor's 2017 row is positive if they are excluded for fraud in 2018, 2019 or 2020, and negative if
 they are never excluded or only later. A provider who billed in several years has one row per year, so one exclusion
-can make up to three earlier rows positive. Fraud of this kind is rare: one positive row in about \nOneInProviders{}.
+can make up to three earlier rows positive. Fraud of this kind is rare: one positive row in every \nOneInProviders{}.
 
 The target is \emph{being excluded}, not \emph{committing fraud}. Fraud that is never detected, or detected later than
 three years, is labelled negative. Ground truth for fraud does not exist in public data, and an exclusion is the
