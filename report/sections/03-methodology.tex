@@ -107,8 +107,10 @@ confidence interval is the range between the 2.5th and 97.5th percentiles of the
 not refitted in each replicate, so the interval shows how much the metric would move with a different sample of
 providers and fraud cases, not how much it would move with a different training run. Because the methods share each
 replicate, the confidence interval of a \emph{difference} between two methods is much narrower than comparing two
-separate intervals.
-% TODO (Theodor): why 500 replicates? Waiting for the answer from the Gantt chart session.
+separate intervals. The number of replicates, 500, was a default of the code and was not tuned; each end of an
+interval rests on about a dozen replicates, so the ends carry some simulation noise.
+% 500 is a default in src/medfraud/evaluate.py (no recorded reason, per the Gantt chart session). To justify it: rerun
+% the bootstrap with 2,000 replicates and check that the intervals barely move.
 
 Settings were chosen by the mean \gls{prauc} lift over the validation years. The \gls{prauc} was fixed as the primary
 metric before the results were known, and switching to another metric after seeing them would have looked like picking
