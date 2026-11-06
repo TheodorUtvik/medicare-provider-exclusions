@@ -102,15 +102,15 @@ paired bootstrap, which recomputes the metric on many resampled versions of the 
 \citep[chap.~5]{islp}. The ordinary bootstrap draws the providers of a year with replacement. Here the same was done
 with weights: every provider of the year received a random weight drawn from a Poisson distribution with mean 1, which
 behaves like resampling with replacement in large samples and is cheap to compute. The metrics of all methods were
-recomputed on the same weights, which is what \emph{paired} means, and this was repeated 500 times. The 95\%
-confidence interval is the range between the 2.5th and 97.5th percentiles of the 500 averaged values. The models were
+recomputed on the same weights, which is what \emph{paired} means, and this was repeated 500 times on the validation years and 1,000 times on the test years. The 95\%
+confidence interval is the range between the 2.5th and 97.5th percentiles of the replicate values. The models were
 not refitted in each replicate, so the interval shows how much the metric would move with a different sample of
 providers and fraud cases, not how much it would move with a different training run. Because the methods share each
 replicate, the confidence interval of a \emph{difference} between two methods is much narrower than comparing two
-separate intervals. The number of replicates, 500, was a default of the code and was not tuned; each end of an
-interval rests on about a dozen replicates, so the ends carry some simulation noise.
-% 500 is a default in src/medfraud/evaluate.py (no recorded reason, per the Gantt chart session). To justify it: rerun
-% the bootstrap with 2,000 replicates and check that the intervals barely move.
+separate intervals. The numbers of replicates were set when the code was written and were not tuned; with 500 replicates each end of
+an interval rests on about a dozen of them, so the ends carry some simulation noise.
+% 500 is the default in src/medfraud/evaluate.py, 1,000 is set in notebook 05; no recorded reason for either (Gantt chart session).
+% Notebook 07_bootstrap_check.ipynb (Gantt chart session) tests whether they are enough; add its result here when it is done.
 
 Settings were chosen by the mean \gls{prauc} lift over the validation years. The \gls{prauc} was fixed as the primary
 metric before the results were known, and switching to another metric after seeing them would have looked like picking
