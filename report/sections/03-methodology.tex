@@ -50,22 +50,22 @@ include 2020, the first year of the COVID-19 pandemic, so the choices were also 
   Section~\ref{sec:data}). The rule is what an auditor could do by hand, and the benchmark machine learning has to beat.
   \item[Logistic regression.] A logistic regression \citep[chap.~4]{islp} on standardised features with an L2 penalty,
   missing values imputed with the training median plus a missing-value flag, and the specialty one-hot encoded. The
-  penalty strength was tuned: $C$, the inverse of the penalty, was chosen from 0.0003, 0.001, 0.003, 0.01, 0.1 and 1
-  by the mean \gls{prauc} lift over the validation folds ($C=\logregBestC$).
+  penalty strength $C$, the inverse of the penalty, was tuned.
   \item[Random forest.] A random forest \parencites{breiman_2001}[chap.~8]{islp} of 300 trees, each reweighting its
   bootstrap sample to balance the classes. Two settings were tuned. The minimum leaf size is the fewest training rows a
   leaf of a tree may hold: larger leaves give smoother trees that overfit less. The share of features considered at each
-  split sets how different the trees are from one another: a smaller share gives more different trees. Minimum leaf
-  sizes of 20, 50 and 200 rows were combined with the square root of the number of features or a share of 0.3, and the
-  best of the six combinations by the mean \gls{prauc} lift was chosen: \forestBestLeaf{} rows per leaf and a share of
-  \forestBestMaxFeatures{}.
+  split sets how different the trees are from one another: a smaller share gives more different trees.
   \item[Gradient boosting.] Gradient boosting \citep[sec.~8.2.3]{islp} builds trees one after another, each fitting
   what the previous ones got wrong, with every tree's contribution shrunk by a learning rate. It was fitted with
-  scikit-learn's \texttt{HistGradientBoostingClassifier}. Eighty settings were compared by the mean \gls{prauc} lift
-  over the validation folds: learning rate 0.03 or 0.1, 7 or 15 leaves per tree, a minimum of 50 or 200 rows per leaf,
-  class weights or none, and 50 to 500 trees. The best was a learning rate of 0.03, 15 leaves, 50 rows per leaf, no
-  class weights and 500 trees.
+  scikit-learn's \texttt{HistGradientBoostingClassifier}, with the learning rate, the size of the trees, the
+  minimum leaf size, class weights and the number of trees tuned.
 \end{description}
+Every combination of settings was scored by the mean \gls{prauc} lift over the validation folds, and the best was
+chosen (Table~\ref{tab:tuning}).
+
+\input{tables/tuning_grids}
+
+\paragraph{Models not used.}
 Support vector machines and $k$-nearest neighbours were not used. Each training set has hundreds of thousands of rows,
 and the fit time of a kernel SVM grows at least with the square of the number of rows \citep{sklearn_svc}. A $k$NN
 model must compare every provider with every training row, and its distances weight all features equally, although
@@ -96,7 +96,7 @@ negatives kept \citep{dalpozzolo_2015}. The mapping is strictly increasing in $p
 providers unchanged, and with it every ranking metric. It matters only when the scores are read as probabilities, which the audit does not require, so the scores were
 neither mapped back nor calibrated.
 
-\subsection{Metrics and tuning}
+\subsection{Metrics}
 Because the use is a ranking for audits, the metrics describe the top of the list. In each year, the providers were
 ranked by the model's score, which orders them by their estimated risk of exclusion in the next three years, and an
 audit was assumed to review the highest-scored providers first. The primary metric was the \gls{prauc}, reported as a
@@ -116,6 +116,14 @@ validation years a logistic regression on the raw features had a higher \gls{roc
 model that predicts ``no'' for everyone is right \accuracyAllNegative{} of the time (Section~\ref{sec:problem}), so accuracy
 would rank it above every useful model.
 
+Settings were chosen by the mean \gls{prauc} lift over the validation years. The \gls{prauc} was chosen as the primary
+metric before any of the tuned models was fitted, and it was kept although it later proved unstable
+(Section~\ref{sec:reflection}): switching to another metric after seeing the results would have looked like picking
+the metric to fit the result. Unlike recall at a fixed share of the list, it also uses the whole ranking rather
+than a single cut-off. Choosing the best of several settings on the same years makes the validation results
+slightly optimistic, which is why the test years were kept apart.
+
+\subsection{Uncertainty}
 Each metric was computed per validation year and averaged over the three folds. Its uncertainty was estimated with a
 paired bootstrap, which recomputes the metric on many resampled versions of the data to see how much it varies
 \citep[sec.~5.2]{islp}. The ordinary bootstrap draws the $n$ providers of a year with replacement, so the number of
@@ -141,10 +149,3 @@ first used, failed on the validation years for \gls{prauc} lift (noise \bootFirs
 recall in the top 1\% (one comparison kept its verdict in \bootFirstDevVerdictTopOne{} of the repeats). With
 \bootDevReplicates{} replicates, the ends of the forest's top-5\% interval carry about \bootNoiseDevForest{} percentage points
 of simulation noise, and \bootVerdictsSame{} of the \bootVerdictsTotal{} paired comparisons agree with the reference.
-
-Settings were chosen by the mean \gls{prauc} lift over the validation years. The \gls{prauc} was chosen as the primary
-metric before any of the tuned models was fitted, and it was kept although it later proved unstable
-(Section~\ref{sec:reflection}): switching to another metric after seeing the results would have looked like picking
-the metric to fit the result. Unlike recall at a fixed share of the list, it also uses the whole ranking rather
-than a single cut-off. Choosing the best of several settings on the same years makes the validation results
-slightly optimistic, which is why the test years were kept apart.

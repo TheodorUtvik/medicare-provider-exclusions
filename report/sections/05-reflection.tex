@@ -4,6 +4,11 @@
 \section{Reflection and limitations}
 \label{sec:reflection}
 
+This section first weighs the data and the label, then the evaluation and the models, then fairness and use, and
+ends with what I would do next.
+
+\subsection{The data and the label}
+
 \paragraph{What the label measures.}
 The model predicts exclusion by the \gls{oig}, not fraud. Fraud that is never detected, or detected more than three years
 after the billing year, counts as a negative, so the negatives contain an unknown number of fraudulent providers: a
@@ -28,20 +33,14 @@ billing under Medicare Advantage.
 %Do we empirically know that most excluded perople never bill medicare part B under their own NPI? Did we state it earlier in the report?
 % again only making a statement here, should we not reflect?
 
-\paragraph{Time and drift.}
+\paragraph{Drift across years.}
 The rolling-origin design and the test years test the model the way it would be used, on later years. The validation
 years include 2020, the first year of the COVID-19 pandemic, and the forest's recall in the top 5\% was lower that year
 (\forestRecallFiveCovid) than in 2018--2019 (\forestRecallFivePreCovidMin--\forestRecallFivePreCovidMax). The test years 2021--2022
-come after it, and the models lost only a few points on them. Providers already excluded in or before the billing year
-were removed, so every row describes a provider who had not yet been excluded, and the prediction concerns an event still
-to come. That does not mean the provider was still unknown to investigators. In the logistic regression a fall in the
-number of patients raises the predicted risk, but part of that signal may reflect an investigation already under way
-(suspended payments, closure) rather than an early warning. Among the positive rows from 2014--2020, those where patient
-numbers fell by more than half were followed by exclusion in the very next year in \dropExclNextYearWith{} of cases, against
-\dropExclNextYearWithout{} of the other positive rows, so large falls tend to come closer to the exclusion. These data cannot
-separate the two explanations.
+come after it, and the models lost only a few points on them.
 %Does our covid statement here match what has been said before?
-%these sayings imply we see patterns already happened, but i just need confirmaiton, does our model work on predicting in the future, where someone has not been caught yet?
+
+\subsection{The evaluation and the models}
 
 \paragraph{Metrics.}
 \gls{prauc} was chosen as the primary metric before any of the tuned models was fitted. With
@@ -54,15 +53,42 @@ from the start.
 %have we showed that a single positive near the top can double the PR-AUC? Should we show it?
 %Feel like this paragraph is somewhat messy and does not reflect so well.
 
+\paragraph{Choosing among tied models.}
+The forest was chosen as the headline model on point estimates, among models that could not be separated statistically
+(Section~\ref{sec:results}). On the test years the logistic regression was nominally ahead in the top 5\% (forest minus
+logistic regression \lockboxDiffFiveForestLogreg{} points, interval [\lockboxDiffFiveForestLogregLo,
+\lockboxDiffFiveForestLogregHi]), which is what a tie predicts: the choice made no measurable difference to performance.
+The forest also lost more recall from the validation to the test years (\lockboxDropForest{} points against
+\lockboxDropLogreg{}). That is consistent with selection: picking the highest of several noisy estimates favours the model
+whose estimate happened to be high, so the winner's validation score is optimistic. With one comparison this cannot be
+told apart from noise. The tie should have been broken by a rule fixed in advance, for example preferring the simpler model
+whenever the paired difference includes zero, in the spirit of the one-standard-error rule \citep[sec.~6.1.3]{islp}. On the
+validation years all three paired differences between the forest and the logistic regression included zero, so by that
+rule the logistic regression would have been the headline model, with recall that cannot be told apart from the forest's. It is faster to fit, and its
+coefficients can be read directly.
+
+\paragraph{What the strongest signal means.}
+Providers already excluded in or before the billing year
+were removed, so every row describes a provider who had not yet been excluded, and the prediction concerns an event still
+to come. That does not mean the provider was still unknown to investigators. In the logistic regression a fall in the
+number of patients raises the predicted risk, but part of that signal may reflect an investigation already under way
+(suspended payments, closure) rather than an early warning. Among the positive rows from 2014--2020, those where patient
+numbers fell by more than half were followed by exclusion in the very next year in \dropExclNextYearWith{} of cases, against
+\dropExclNextYearWithout{} of the other positive rows, so large falls tend to come closer to the exclusion. These data cannot
+separate the two explanations.
+%these sayings imply we see patterns already happened, but i just need confirmaiton, does our model work on predicting in the future, where someone has not been caught yet?
+
 \paragraph{Interpretability.}
 Permutation importance shows what the models rely on, not what causes fraud, and not why a given provider is on the list.
 The strongest signal, the change from the previous year (Section~\ref{sec:results}), may partly be a consequence of an
-investigation rather than a warning of fraud, as discussed under time and drift. Shuffling related features as groups
+investigation rather than a warning of fraud, as discussed above. Shuffling related features as groups
 answers the problem of shared credit only between groups: within a group, the importance cannot be split. An audit team
 would also want a reason for each flagged provider. The logistic regression's coefficients give one global reading for
 all providers. Per-provider explanations for the forest, such as SHAP values \citep{lundberg_lee_2017}, were not computed,
 and they would be needed before the list is used in practice. That is one more argument for the simpler model when the two
 tie.
+
+\subsection{Fairness and use}
 
 \paragraph{Fairness.}
 The share of low-income (dual-eligible) patients was tested as a feature and left out: it did not improve recall in the
@@ -85,19 +111,7 @@ evidence against anyone. Provider names and street addresses were not loaded int
 shows only counts and rates for groups of providers.
 %Should we state aggregates of what?
 
-\paragraph{Choosing among tied models.}
-The forest was chosen as the headline model on point estimates, among models that could not be separated statistically
-(Section~\ref{sec:results}). On the test years the logistic regression was nominally ahead in the top 5\% (forest minus
-logistic regression \lockboxDiffFiveForestLogreg{} points, interval [\lockboxDiffFiveForestLogregLo,
-\lockboxDiffFiveForestLogregHi]), which is what a tie predicts: the choice made no measurable difference to performance.
-The forest also lost more recall from the validation to the test years (\lockboxDropForest{} points against
-\lockboxDropLogreg{}). That is consistent with selection: picking the highest of several noisy estimates favours the model
-whose estimate happened to be high, so the winner's validation score is optimistic. With one comparison this cannot be
-told apart from noise. The tie should have been broken by a rule fixed in advance, for example preferring the simpler model
-whenever the paired difference includes zero, in the spirit of the one-standard-error rule \citep[sec.~6.1.3]{islp}. On the
-validation years all three paired differences between the forest and the logistic regression included zero, so by that
-rule the logistic regression would have been the headline model, with recall that cannot be told apart from the forest's. It is faster to fit, and its
-coefficients can be read directly.
+\subsection{Next steps and what I learned}
 
 \paragraph{What I would do next.}
 Three very different model families reached statistically indistinguishable results, which suggests that the limit lies in

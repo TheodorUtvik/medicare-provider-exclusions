@@ -39,9 +39,7 @@ The label (Section~\ref{sec:problem}) used the seven exclusion reasons that conc
 unnecessary services (Social Security Act §1128(a)(1), (a)(3), (b)(1), (b)(6), (b)(7), (b)(16) and §1128A). Other
 reasons, such as licence revocation, patient abuse or drug offences, showed a weaker billing pattern: these providers
 were less often at the top of their specialty on services per patient and on the number of procedure codes (notebook
-01, §4c). They were used only as a robustness check. Providers already excluded in or before the billing year
-(\nAlreadyExcludedDropped{} provider-years) were removed: they were already caught, and keeping them would have leaked the
-answer.
+01, §4c). They were used only as a robustness check.
 
 The resulting panel has \nPanelRows{} provider-years and \nPositivesTotal{} positives from \nPositiveProviders{}
 providers (\nPositivesPerYearMin--\nPositivesPerYearMax{} per year; Table~\ref{tab:panel-by-year}). With
@@ -81,6 +79,12 @@ the panel was built: they are personal data and say nothing about how a provider
         %Did we do the mapping? If so, how?
 \end{itemize}
 
+The patients' racial identity and the chronic-condition columns were not used. The counts by racial group are missing for
+\raceMissingMin--\raceMissingMax{} of the provider-years, depending on the group, and would raise fairness concerns as a
+feature. The chronic-condition columns exist only from 2017, so the training sets for validation years 2018 and 2019
+do not contain them at all, and the training set for 2020 contains them for one year out of five.
+% Should we explain why chronic is left out due to it exisiting only from 2017, or do you think it is implicit?
+
 \subsection{Missing values and leakage}
 The billing totals, the patients' average age and their risk score had no missing values, so these features needed no
 imputation. Year-over-year changes are missing for all of 2013, the first year in the panel, and for providers who did
@@ -90,12 +94,7 @@ carry information (a provider with no previous year is new or returning), and th
 values.
 %Just saying "The billing totals are complete." seems short, weird, and non-descriptive to me."
 
-The patients' racial identity and the chronic-condition columns were not used. The counts by racial group are missing for
-\raceMissingMin--\raceMissingMax{} of the provider-years, depending on the group, and would raise fairness concerns as a
-feature. The chronic-condition columns exist only from 2017, so the training sets for validation years 2018 and 2019
-do not contain them at all, and the training set for 2020 contains them for one year out of five.
-% Should we explain why chronic is left out due to it exisiting only from 2017, or do you think it is implicit?
-
+Providers already excluded in or before the billing year (\nAlreadyExcludedDropped{} provider-years) were removed: they were already caught, and keeping them would have leaked the answer.
 A leakage audit in the code checked that no provider was billed after their exclusion, that every billing year had a
 complete label window, that in every validation fold no exclusion counted both as a training and as a validation label,
 and that no label-derived column could be used as a feature (notebook 02, §4). All checks passed.

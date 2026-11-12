@@ -1,0 +1,27 @@
+% Hand-written table (2026-11-12). The values tried are the grids in the notebook code (04 cells 8 and 10,
+% 04b cell 6); they are design inputs, not results. Every chosen value is a macro written by notebooks 04 and 04b.
+\begin{table}
+\caption{Tuning Grids and Chosen Settings, Validation Years 2018--2020}
+\label{tab:tuning}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lllc}
+\toprule
+Model & Setting & Values tried & Chosen \\
+\midrule
+Logistic regression & Inverse penalty strength $C$ & 0.0003, 0.001, 0.003, 0.01, 0.1, 1 & \logregBestC \\
+\addlinespace
+Random forest & Minimum rows per leaf & 20, 50, 200 & \forestBestLeaf \\
+ & Share of features per split & $1/\sqrt{p}$, 0.3 & \forestBestMaxFeatures \\
+\addlinespace
+Gradient boosting & Learning rate & 0.03, 0.1 & \boostLearningRate \\
+ & Leaves per tree & 7, 15 & \boostLeaves \\
+ & Minimum rows per leaf & 50, 200 & \boostMinLeaf \\
+ & Class weights & balanced, none & \boostClassWeight \\
+ & Number of trees & 50, 100, 200, 300, 500 & \boostTrees \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\floatnote{Every combination was scored by the mean PR-AUC lift over the three validation folds: 6 for the logistic
+regression, 6 for the random forest and 80 for gradient boosting. $p$ is the number of features. The random forest used
+300 trees throughout, and gradient boosting an L2 penalty of 1.0.}
+\end{table}
