@@ -52,9 +52,10 @@ list, which is what the metrics in Section~\ref{sec:method} measure.
 \textcite{bauder_khoshgoftaar_2018} used the same two public sources, Medicare Part B billing and exclusion-list labels
 matched on the \gls{npi}, for billing years 2012--2015. Their labels marked a provider's billing \emph{during} an
 exclusion period, and they validated with random five-fold cross-validation, repeated ten times. Their best models
-reached a \gls{rocauc} of about 0.88. This project differs in two ways. It predicts an exclusion that has not yet
-happened, so providers already excluded are removed, and it validates on later years only, so that no model is trained
-on the future (Section~\ref{sec:method}).
+reached a \gls{rocauc} of about 0.88, on rows of one provider and one procedure code. This project differs in three
+ways. It predicts an exclusion that has not yet happened, so providers already excluded are removed. It validates on
+later years only, so that no model is trained on the future (Section~\ref{sec:method}). And it ranks providers rather
+than classifying procedure rows, so it is judged by how many later-excluded providers reach the top of the list.
 
 \paragraph{Research questions.}
 % Better to write: "The problems as questions"? Or something like it.
