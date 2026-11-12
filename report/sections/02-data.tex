@@ -15,7 +15,9 @@ healthcare provider has.
   \citep{cms_partb}: one row per provider and billing year with the number of patients, services, charges and
   payments, split into drug and medical services, and the patients' age, sex, dual eligibility and risk score. Billing
   years 2013--2022 were used: 2013 is the first year published, and 2022 is the last year whose three-year label window
-  is complete (the exclusion list ends in September 2026). The files cover traditional (fee-for-service) Medicare
+  is complete (the version of the exclusion list used here ends in September 2026). Three years is therefore the longest
+  window that leaves 2021 and 2022 with complete labels as test years. A shorter window would give fewer positives, and
+  a two-year window is tested in Section~\ref{sec:results}. The files cover traditional (fee-for-service) Medicare
   Part B only. Providers with ten or fewer Medicare patients are not published (privacy suppression), so they cannot
   be scored.
   \item[Exclusions (labels).] The \gls{oig}'s \gls{leie} \citep{oig_leie}: %Is it relevant to say here that it maps the excluded providers using the PID, or would it be redudant if we talk about it in "linking and the label"
@@ -83,7 +85,9 @@ the panel was built: they are personal data and say nothing about how a provider
 The billing totals, the patients' average age and their risk score had no missing values, so these features needed no
 imputation. Year-over-year changes are missing for all of 2013, the first year in the panel, and for providers who did
 not bill the year before (\yoyMissingMin--\yoyMissingMax{} of the rows in each year from 2014 to 2020). They were imputed
-with the training median plus a missing-value flag.
+with the training median plus a missing-value flag. The flag keeps the fact that a value is missing, which can itself
+carry information (a provider with no previous year is new or returning), and the median is not pulled by extreme
+values.
 %Just saying "The billing totals are complete." seems short, weird, and non-descriptive to me."
 
 The patients' racial identity and the chronic-condition columns were not used. The counts by racial group are missing for
