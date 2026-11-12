@@ -24,7 +24,7 @@ This project predicts, for each provider and billing year, whether that provider
 fraud-related reason in the following three years:
 
 \begin{quote}
-\textbf{One row} is one provider in one billing year $t$. The row is \textbf{positive} if the \gls{oig} excludes the
+\textbf{One row} is one provider in one billing year $t$, a \emph{provider-year}. The row is \textbf{positive} if the \gls{oig} excludes the
 provider for a fraud-related reason (Section~\ref{sec:data}) in calendar year $t+1$, $t+2$ or $t+3$, and
 \textbf{negative} otherwise. The model sees only how the provider billed Medicare in year $t$ (and, for changes, in
 year $t-1$).
