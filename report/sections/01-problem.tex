@@ -2,17 +2,22 @@
 % DRAFT written by Claude on 2026-10-16 at Theodor's request, from the notebooks and the decision log.
 % Theodor: rewrite it in your own words before submission (the AI usage statement says the text is yours).
 % Every number is a macro from tables/numbers.tex, written by the notebooks.
+% Revised by Claude on 2026-11-09 at Theodor's request so that every statement can be defended.
 \section{Problem and significance}
 \label{sec:problem}
 
 Medicare, the US federal health insurance mainly for people aged 65 and over, paid between
 \$\paymentsBnFirstYear{} billion (2013) and \$\paymentsBnLastYear{} billion (2022) a year to the 
 \nProvidersPerYearMin{}--\nProvidersPerYearMax{} doctors, therapists and other providers who billed its Part B
-programme (Section~\ref{sec:data}). Some of these providers bill for services that %Add that it is a trust-based system due to the amount of providers. 
+programme (Section~\ref{sec:data}). Medicare handles more than a billion claims a year and can check only a small part
+of them: in 2012 its review contractors examined fewer than 1\% \citep{gao_2013_integrity}. The system therefore relies
+largely on providers billing honestly. Some providers bill for services that
+%Add that it is a trust-based system due to the amount of providers.
 were never delivered, were not needed, or were paid for with kickbacks. When the \gls{oig} of
-the US Department of Health and Human Services establishes such conduct, it can \emph{exclude} the provider: an
-excluded provider may no longer be paid by Medicare or Medicaid \citep{oig_leie}. Exclusions come years after the %are they also banned from doing practioniong generally? tell me in chat session
-conduct, after investigations and often criminal convictions.
+the US Department of Health and Human Services establishes such conduct, it can \emph{exclude} the provider: no federal health care programme, including Medicare and Medicaid, may then pay for what that provider furnishes,
+orders or prescribes \citep{oig_leie}. Several of the exclusion reasons used here require a criminal conviction, so an
+exclusion can come years after the billing it concerns.
+%are they also banned from doing practioniong generally? tell me in chat session
 
 \paragraph{What is predicted.}
 This project predicts, for each provider and billing year, whether that provider will be excluded for a
@@ -31,7 +36,7 @@ can make up to three earlier rows positive. Fraud of this kind is rare: one posi
 
 The target is \emph{being excluded}, not \emph{committing fraud}. Fraud that is never detected, or detected later than
 three years, is labelled negative. Ground truth for fraud does not exist in public data, and an exclusion is the
-closest observable, legally established outcome. The consequence, that some negatives are undetected positives,
+closest legally established outcome available in public data. The consequence, that some negatives are undetected positives,
 is discussed in Section~\ref{sec:reflection}.
 
 \paragraph{How the prediction would be used.}
@@ -40,13 +45,19 @@ likely to be excluded. An auditor with limited capacity works down the list and 
 follow. A \emph{miss} (a later-excluded provider low on the list) lets fraudulent billing continue; a \emph{false
 alarm} (an honest provider high on the list) costs reviewer time and burdens an innocent provider. Because positives
 are so rare, almost every provider on any list is a false alarm, and accuracy is meaningless (predicting ``no'' for
-everyone is right 99.99\% of the time). What matters is how many of the year's positives end up near the top of the
+everyone is right \accuracyAllNegative{} of the time). What matters is how many of the year's positives end up near the top of the
 list, which is what the metrics in Section~\ref{sec:method} measure.
 
-\paragraph{Questions.} % Better to write: "The problems as questions"? Or something like it. 
+\paragraph{Research questions.}
+% Better to write: "The problems as questions"? Or something like it.
 \begin{enumerate}
   \item Can a provider's billing data rank providers by their risk of a fraud exclusion better than chance?
-  \item Does machine learning beat a simple rule an auditor could apply by hand: ranking providers by how much they
-        bill per patient compared with others in their specialty? %bringing up specialty thing here. DId we talk about it before, or does it come later. WE wrtie it like some implicit statement, but it may not be to the reader. they might question the billing to speicalty link
-  \item Does the result hold on later years that played no part in building the model? %Did not get any wow factor reading this quesiton, its a little bland. 
+  \item Does machine learning beat a simple rule an auditor could apply by hand: ranking providers by how much
+        Medicare pays them per patient compared with others in their specialty? The comparison is within specialty
+        because a normal payment depends on the work: a specialty that gives expensive drugs is paid more per patient
+        whatever its behaviour (Section~\ref{sec:data}).
+        %bringing up specialty thing here. DId we talk about it before, or does it come later. WE wrtie it like some implicit statement, but it may not be to the reader. they might question the billing to speicalty link
+  \item Would the ranking have worked in practice: on 2021 and 2022, after the first pandemic year, which played no part
+        in building it?
+        %Did not get any wow factor reading this quesiton, its a little bland.
 \end{enumerate}

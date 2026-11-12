@@ -1,59 +1,105 @@
 % !TEX root = ../main.tex
 % DRAFT written by Claude on 2026-11-02 from the decision log and notebooks 01-05, for Theodor to rewrite.
-% The fairness paragraph is completed after notebook 06.
+% Revised by Claude on 2026-11-09 at Theodor's request so that every statement can be defended. Theodor's comments are kept.
 \section{Reflection and limitations}
 \label{sec:reflection}
 
 \paragraph{What the label measures.}
 The model predicts exclusion by the \gls{oig}, not fraud. Fraud that is never detected, or detected more than three years
 after the billing year, counts as a negative, so the negatives contain an unknown number of fraudulent providers: a
-positive--unlabelled problem. Notebook 01 found that about half of the recently excluded fraud-type providers had
-stopped billing four or more years before their exclusion, so with a three-year window they never become positive.
-The consequence for evaluation is that every metric is measured against \emph{detected} fraud; a model that finds
-undetected fraud is counted as wrong. The reported recall is therefore a statement about finding providers the \gls{oig}
-will act on, which is also the use case.
+positive--unlabelled problem. Of the providers excluded for fraud in 2021--2025 who had billed Part B earlier, about half
+had stopped billing four or more years before their exclusion, so with a three-year window they never become positive
+(notebook 01, §5e). The consequence for evaluation is that every metric is measured against \emph{detected} fraud; a model
+that finds undetected fraud is counted as wrong. The reported recall is therefore a statement about finding providers the
+\gls{oig} will act on, which is also the use case.
+% is it correct to say "by the OID"?
+%SHOULD i reference notebooks? Ask VEGARD
+%should we therefore reflect that we could maybe have trained a stronger model if we were to have more positive labels?
 
 \paragraph{Coverage.}
-Only \leieNpiSharePct\% of the exclusions carry an \gls{npi}, and most excluded people never bill Medicare Part B under
-their own \gls{npi}, so the label covers doctors and other billing providers only. The exclusion list holds current
-exclusions; providers who were excluded and later reinstated are missing, which undercounts positives in the earlier
-years. \gls{cms} suppresses providers with ten or fewer Medicare patients, so they cannot be scored, and the data cover
-traditional Medicare Part B only.
+Only \leieNpiSharePct\% of the exclusions carry an \gls{npi}, and exclusions were matched to billing on the \gls{npi}
+alone, so the label covers only excluded providers who can be linked in this way. The reported recall says nothing about
+the others, and if the linked providers differ from the unlinked ones, the models learned the pattern of the linked group
+only. The exclusion list holds current exclusions \citep{oig_leie}; providers who were excluded and later reinstated are
+missing, which undercounts positives in the early years that every training set includes. \gls{cms} suppresses providers
+with ten or fewer Medicare patients \citep{cms_partb}, so they cannot be scored, and the data cover traditional Medicare
+Part B only. An audit built on this list would need another route for everything outside it, such as small providers and
+billing under Medicare Advantage.
+%Do we empirically know that most excluded perople never bill medicare part B under their own NPI? Did we state it earlier in the report?
+% again only making a statement here, should we not reflect?
 
 \paragraph{Time and drift.}
 The rolling-origin design and the test years test the model the way it would be used, on later years. The validation
-years include 2020, when COVID changed billing for everyone, and the test years 2021--2022 come after it. The models
-held up on them with only the small drop expected from tuning on the validation years. The year-over-year features carry an
-ambiguity worth stating: a sudden fall in billing predicts exclusion, but part of that signal may reflect an
-investigation already under way (suspended payments, closure) rather than an early warning.
+years include 2020, the first year of the COVID-19 pandemic, and the forest's recall in the top 5\% was lower that year
+(\forestRecallFiveCovid) than in 2018--2019 (\forestRecallFivePreCovidMin--\forestRecallFivePreCovidMax). The test years 2021--2022
+come after it, and the models lost only a few points on them. Providers already excluded in or before the billing year
+were removed, so every row describes a provider who had not yet been excluded, and the prediction concerns an event still
+to come. That does not mean the provider was still unknown to investigators. In the logistic regression a fall in the
+number of patients raises the predicted risk, but part of that signal may reflect an investigation already under way
+(suspended payments, closure) rather than an early warning. Among the positive rows from 2014--2020, those where patient
+numbers fell by more than half were followed by exclusion in the very next year in \dropExclNextYearWith{} of cases, against
+\dropExclNextYearWithout{} of the other positive rows, so large falls tend to come closer to the exclusion. These data cannot
+separate the two explanations.
+%Does our covid statement here match what has been said before?
+%these sayings imply we see patterns already happened, but i just need confirmaiton, does our model work on predicting in the future, where someone has not been caught yet?
 
 \paragraph{Metrics.}
-\gls{prauc} was fixed as the primary metric before the results were known. With \nPositivesPerYearMin--\nPositivesPerYearMax{}
-positives per test year it proved unstable: a single positive near the top of the list can double it. Recall at a fixed share of the list was
-stable and is closer to how an audit works, so the results lead with it. A future study with this design should fix
-recall at a share of the list as the primary metric from the start.
+\gls{prauc} was chosen as the primary metric before any of the tuned models was fitted. With
+\nPositivesPerYearMin--\nPositivesPerYearMax{} positives per year it proved unstable: one positive placed first in the list
+adds about \onePositiveLiftMin--\onePositiveLiftMax{} to that year's lift (Section~\ref{sec:results}). I kept it as the
+primary metric so as not to change the metric after seeing the results, but recall at a fixed share of the list moved far
+less and is closer to how an audit works, so the results lead with recall. The instability could have been foreseen from the
+number of positives alone. A future study with so few positives should fix recall at a share of the list as the primary metric
+from the start.
+%have we showed that a single positive near the top can double the PR-AUC? Should we show it?
+%Feel like this paragraph is somewhat messy and does not reflect so well.
 
 \paragraph{Fairness.}
-The share of low-income (dual-eligible) patients was tested as a feature and left out: it did not improve recall but
-concentrated the list on providers serving poor patients. Even without it, the fifth of providers with the most
-low-income patients made up \sliceDualHighList{} of the list, because it held \sliceDualHighPositives{} of the
-later-excluded providers (Section~\ref{sec:results}). Whether that reflects more fraud, or more enforcement attention,
-cannot be told from these data; a model trained on past enforcement learns its focus too. The errors are also uneven:
-the list missed more of the later-excluded providers in rural areas and among providers with few low-income patients.
-An audit team using the list should know where it is weaker, and the gaps should be checked again on new years, since
-each group has few positives.
+The share of low-income (dual-eligible) patients was tested as a feature and left out: it did not improve recall in the
+top 5\% (\dualRecallWith{} with it, \dualRecallWithout{} without) but raised the share of the list drawn from the fifth of
+providers with the most low-income patients from \dualListWithout{} to \dualListWith. Even without it, the group of providers
+with the most low-income patients, \sliceDualHighProviders{} of all providers in the test years, made up \sliceDualHighList{} of
+the list and \sliceDualHighPositives{} of the later-excluded providers (Section~\ref{sec:results}). Whether that reflects more
+fraud or more enforcement attention cannot be told from these data: the model is trained on past exclusions, so it learns
+where enforcement has looked as well as where fraud occurred. The errors are also uneven. In the test years the list
+caught a smaller share of the later-excluded providers in rural areas (\sliceRecallRural{} against \sliceRecallUrban{} in urban
+areas) and among providers with few low-income patients. An audit team using the list should know where it is weaker, and
+the gaps should be checked again on new years, since each group has few positives.
+%"The fifth of providers" ?? sounds weird
+% This sentence: "a model trained on past enforcement learns its focus too" seems weak
 
 \paragraph{Ethics and use.}
-The output ranks real providers, and every top-5\% list consists overwhelmingly of providers who will never be
-excluded. It is a way to choose whom to review first, not evidence against anyone. Provider names were never loaded,
-and the report shows aggregates only.
+The output ranks real providers, and every top-5\% list consists overwhelmingly of providers who will never be excluded.
+About one in \lockboxReviewsPerHitForest{} providers on it was later excluded, so it is a way to choose whom to review first, not
+evidence against anyone. Provider names and street addresses were not loaded into the modelling data, and the report
+shows only counts and rates for groups of providers.
+%Should we state aggregates of what?
+
+\paragraph{Choosing among tied models.}
+The forest was chosen as the headline model on point estimates, among models that could not be separated statistically
+(Section~\ref{sec:results}). On the test years the logistic regression was nominally ahead in the top 5\% (forest minus
+logistic regression \lockboxDiffFiveForestLogreg{} points, interval [\lockboxDiffFiveForestLogregLo,
+\lockboxDiffFiveForestLogregHi]), which is what a tie predicts: the choice made no measurable difference to performance.
+The forest also lost more recall from the validation to the test years (\lockboxDropForest{} points against
+\lockboxDropLogreg{}). That is consistent with selection: picking the highest of several noisy estimates favours the model
+whose estimate happened to be high, so the winner's validation score is optimistic. With one comparison this cannot be
+told apart from noise. The tie should have been broken by a rule fixed in advance, for example preferring the simpler model
+whenever the paired difference includes zero, in the spirit of the one-standard-error rule \citep[sec.~6.1.3]{islp}. On the
+validation years all three paired differences between the forest and the logistic regression included zero, so by that
+rule the logistic regression would have been the headline model, with recall that cannot be told apart from the forest's. It is faster to fit, and its
+coefficients can be read directly.
 
 \paragraph{What I would do next.}
-Three very different model families reached the same result, which suggests that the limit lies in the data and the
-label rather than the algorithm. The most promising next steps add information rather than models: prescribing data
-(Medicare Part D) for the same providers; careful name matching to recover exclusions without an \gls{npi}; several years of
-each provider's history as features. On the modelling side, positive--unlabelled learning addresses the label noise
-directly, and an unsupervised anomaly detector would rank unusual billing without depending on who happened to be
-caught.
+Three very different model families reached statistically indistinguishable results, which suggests that the limit lies in
+the data and the label rather than the algorithm. For the same reason a small neural network was not added: it would most
+likely have tied as well. It could also only have been compared on the validation years, because the test years had
+already been opened. The most promising next steps add information rather than models:
+prescribing data (Medicare Part D) for the same providers; careful name matching to recover exclusions without an
+\gls{npi}, which would also give the models more positives to learn from; and several years of each provider's history as
+features. On the modelling side, positive--unlabelled learning addresses the label noise directly. An unsupervised anomaly
+detector could rank unusual billing without using past exclusions for training, although its list would still have to be
+evaluated against them.
+%the last sentence, can we just state it like that?
 
 % TODO (Theodor): what I learned, in my own words (2-4 sentences).
+WRITE THIS IN A FEW DAYS

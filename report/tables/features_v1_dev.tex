@@ -1,5 +1,5 @@
 \begin{table}
-\caption{Features v1 on the dev folds (test years 2018--2020): mean over folds with 95\% bootstrap CIs.}
+\caption{Features v1, Validation Years 2018--2020}
 \label{tab:features-v1-dev}
 \begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{lccccc}
@@ -7,14 +7,15 @@
  & PR-AUC lift [95\% CI] & Recall top 1\%, \% [CI] & Recall top 5\%, \% [CI] & Top 5\% vs rule, pts [CI] & P(ahead of rule), top 5\% \\
 Method &  &  &  &  &  \\
 \midrule
-Rule: payment/patient & 2.66 [2.28, 3.54] & 5.7 [3.6, 8.2] & 19.6 [15.6, 23.4] & reference &  \\
-LR + peer pct (notebook 03) & 4.01 [3.22, 7.47] & 7.3 [4.9, 9.9] & 23.5 [19.2, 28.1] & +3.9 [-1.0, +8.6] & 0.946 \\
-+ drug/medical, dual share & 5.41 [4.43, 9.36] & 12.2 [8.9, 15.9] & 31.1 [26.2, 35.9] & +11.4 [+6.0, +16.4] & 1.000 \\
-+ year-over-year change & 9.79 [7.73, 14.66] & 15.3 [11.2, 18.7] & 40.6 [35.1, 46.0] & +21.0 [+14.7, +26.3] & 1.000 \\
-Features v1 & 10.54 [8.36, 16.61] & 19.3 [15.2, 23.5] & 40.3 [34.9, 45.2] & +20.7 [+14.8, +25.9] & 1.000 \\
-Features v1 + specialty & 11.97 [9.46, 21.71] & 20.9 [16.6, 25.3] & 43.9 [38.8, 48.8] & +24.3 [+18.0, +30.1] & 1.000 \\
-v1 + specialty, no dual share & 10.71 [8.76, 17.36] & 19.6 [15.3, 23.2] & 44.3 [38.7, 49.1] & +24.7 [+18.6, +30.7] & 1.000 \\
+Rule: payment/patient & 2.66 [2.27, 3.55] & 5.7 [3.7, 8.1] & 19.6 [15.5, 23.6] & reference &  \\
+LR + peer pct (notebook 03) & 4.01 [3.22, 7.86] & 7.3 [4.9, 10.0] & 23.5 [19.1, 28.1] & +3.9 [-1.1, +8.6] & 0.935 \\
++ drug/medical, dual share & 5.41 [4.38, 9.39] & 12.2 [8.8, 15.8] & 31.1 [26.2, 35.9] & +11.4 [+5.9, +16.7] & 0.999 \\
++ year-over-year change & 9.79 [7.86, 14.86] & 15.3 [11.5, 18.8] & 40.6 [35.3, 45.8] & +21.0 [+15.0, +26.9] & 1.000 \\
+Features v1 & 10.54 [8.35, 17.00] & 19.3 [15.1, 23.5] & 40.3 [34.9, 45.3] & +20.7 [+14.8, +26.1] & 1.000 \\
+Features v1 + specialty & 11.97 [9.41, 21.84] & 20.9 [16.8, 25.2] & 43.9 [38.8, 48.9] & +24.3 [+17.8, +30.1] & 1.000 \\
+v1 + specialty, no dual share & 10.71 [8.58, 17.42] & 19.6 [15.4, 23.4] & 44.3 [38.7, 49.4] & +24.7 [+18.3, +30.7] & 1.000 \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
+\floatnote{Mean over folds with 95\% paired bootstrap confidence intervals (CI).}
 \end{table}

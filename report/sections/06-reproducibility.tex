@@ -1,7 +1,19 @@
 % !TEX root = ../main.tex
+% Drafted by Claude on 2026-11-09 at Theodor's request. No link to the repository (Theodor, 2026-11-09).
 \section{Reproducibility}
 \label{sec:repro}
-% TODO (week 46): Pinned dependencies (requirements.txt), fixed seed (SEED = 42).
-% TODO: Data snapshots with URL, download time and SHA-256 (.meta.json files).
-% TODO: The pipeline, from raw files to evaluated predictions (notebooks 01--06 and src/medfraud).
-% TODO: Link to the GitHub repository.
+
+The analysis can be repeated from the public source files. Notebooks 01--07 run in order: notebook 01 explores the
+sources, 02 builds the panel, 03--04c compare features and models on the validation years, 05 scores the test years, 06
+interprets the frozen models and 07 tests the number of bootstrap replicates. Shared code sits in one Python package
+(\texttt{src/medfraud}), with automated tests for the panel rules, the features, the metrics, the training code and the
+report output.
+
+The analysis ran on Python 3.12, \texttt{requirements.txt} pins every package, and all random steps derive from one seed
+(\texttt{SEED = 42}). Every downloaded and processed file has a \texttt{.meta.json} record with its source URL, time of
+download, size, SHA-256 checksum and the server's last-modified date.
+
+The tables, figures and numerical results in this report are written by the notebooks and are not typed by hand. The
+test-year results were saved to a record the first time they were computed, and notebook 05 stops if a later run differs
+from that record. A complete re-run of notebooks 02--07 on the same computer in November 2026 reproduced the panel file
+exactly (same SHA-256 checksum) and matched the test-year record.

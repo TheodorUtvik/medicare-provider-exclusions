@@ -79,7 +79,7 @@ def weighted_metrics(y_sorted, w, shares=TOP_SHARES):
     return out
 
 
-def bootstrap(y, scores, n_boot=500, seed=SEED, shares=TOP_SHARES):
+def bootstrap(y, scores, n_boot=1000, seed=SEED, shares=TOP_SHARES):
     """Paired Poisson bootstrap for several methods scored on one test year.
 
     scores: {method: score array}. Returns a long DataFrame: replicate, method, pr_auc_lift, r@<share>...

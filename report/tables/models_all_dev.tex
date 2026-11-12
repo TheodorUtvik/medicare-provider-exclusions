@@ -1,5 +1,5 @@
 \begin{table}
-\caption{Tuned models of three families on the dev folds (test years 2018--2020): mean over folds with 95\% paired bootstrap CIs.}
+\caption{Tuned Models of Three Families, Validation Years 2018--2020}
 \label{tab:models-all-dev}
 \begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{lccc}
@@ -7,11 +7,12 @@
  & PR-AUC lift [95\% CI] & Recall top 1\%, \% [CI] & Recall top 5\%, \% [CI] \\
 Method &  &  &  \\
 \midrule
-Rule: payment/patient & 2.66 [2.28, 3.54] & 5.7 [3.6, 8.2] & 19.6 [15.6, 23.4] \\
-Logistic regression & 13.43 [10.54, 19.93] & 22.1 [17.2, 26.2] & 48.3 [42.4, 53.7] \\
-Random forest & 18.00 [13.01, 37.65] & 23.2 [18.5, 27.4] & 49.1 [43.3, 54.2] \\
-Gradient boosting & 19.96 [12.62, 49.14] & 19.8 [15.7, 23.7] & 46.1 [40.1, 50.8] \\
+Rule: payment/patient & 2.66 [2.27, 3.55] & 5.7 [3.7, 8.1] & 19.6 [15.5, 23.6] \\
+Logistic regression & 13.43 [10.62, 20.72] & 22.1 [17.5, 26.2] & 48.3 [42.6, 53.5] \\
+Random forest & 18.00 [13.11, 36.57] & 23.2 [18.7, 27.4] & 49.1 [43.6, 54.1] \\
+Gradient boosting & 19.96 [12.71, 47.82] & 19.8 [15.6, 23.9] & 46.1 [40.3, 50.7] \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
+\floatnote{Mean over folds with 95\% paired bootstrap confidence intervals (CI).}
 \end{table}

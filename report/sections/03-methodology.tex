@@ -1,8 +1,8 @@
 % !TEX root = ../main.tex
 % DRAFT written by Claude on 2026-10-19 at Theodor's request, from notebooks 02-04 and the decision log.
 % Revised by Claude on 2026-11-04 at Theodor's request: his comments answered, past tense for what was done,
-% validation/test wording. Theodor: rewrite it in your own words before submission. Numbers are macros from tables/numbers.tex,
-% except the subsampling check in 3.3 (notebook 04, section 2), which is typed in.
+% validation/test wording. Revised by Claude on 2026-11-09 at Theodor's request so that every statement can be defended
+% (a macro from the notebooks, a citation or a stated reason). Numbers are macros from tables/numbers.tex.
 % Still open in decisions.md: audit capacity (top 5%/1%) is Claude's proposal awaiting Theodor.
 \section{Methodology}
 \label{sec:method}
@@ -18,14 +18,16 @@ $T-3$, with the training window expanding as $T$ moved forward. One validation y
 The gap follows from the label (Section~\ref{sec:data}). A row from billing year $s$ is positive if the provider is
 excluded for fraud in $s+1$ to $s+3$, so its answer is only complete at the end of $s+3$. Training on years up to
 $T-3$ meant that every training answer was known by the validation year, and that no exclusion counted both as a
-training and as a validation label. Training on years up to $T-2$, which the publication lag of the \gls{cms} files
-might seem to allow, would have put exclusions in year $T+1$ on both sides.
+training and as a validation label. Training on years up to $T-2$ would have put exclusions in year $T+1$ on both sides: in the label of training year
+$T-2$ and in the label of validation year $T$.
 
 Three validation years (2018, 2019 and 2020; positives per year in Table~\ref{tab:panel-by-year}) were used for every
 choice: features, settings and models. The last two complete years, 2021 and 2022, are the test years. They were not
-loaded until the models were frozen, and were then evaluated once (Section~\ref{sec:results}), so that the final result
-is free of the optimism that comes from choosing the best of several settings on the same data. 2020 is a COVID year with
-unusual billing and served as a test of robustness to drift.
+loaded until the models were frozen. Their results were recorded the first time they were computed, and every later run
+had to reproduce that record exactly. No feature, setting or model was chosen on these years, so the final result is
+free of the optimism that comes from choosing the best of several settings on the same data; the later analyses of the
+test years in Section~\ref{sec:results} describe the frozen models and changed nothing in them. The validation years
+include 2020, the first year of the COVID-19 pandemic, so the choices were also made on a disrupted year.
 
 \begin{figure}[t]
   \caption{Rolling-Origin Validation Folds}
@@ -34,12 +36,13 @@ unusual billing and served as a test of robustness to drift.
   \includegraphics[width=\linewidth]{validation_timeline}
   \floatnote{Each row is one experiment: the model is trained on the blue years, the gap in which the last
   training year's labels are still open is skipped, and the model is evaluated on the following year. The test
-  years are evaluated once.}
+  years played no part in any choice.}
 \end{figure}
 
 \subsection{Baselines and models}
 \begin{description}
-  \item[Random ranking.] The floor: its \glsxtrshort{prauc} equals the base rate, and its recall in the top $x\%$ is $x\%$.
+  \item[Random ranking.] The floor: in expectation its \glsxtrshort{prauc} equals the base rate, and its recall in the
+  top $x\%$ is $x\%$.
   \item[Peer-percentile rules.] Providers were ranked by payment per patient, or services per patient, as a percentile
   within their specialty and year. Specialties differ widely in what they bill per patient, so a percentile compares
   each provider with others doing the same work (the same reason as for the peer-percentile features in
@@ -62,58 +65,83 @@ unusual billing and served as a test of robustness to drift.
   class weights or none, and 50 to 500 trees. The best was a learning rate of 0.03, 15 leaves, 50 rows per leaf, no
   class weights and 500 trees.
 \end{description}
-Support vector machines and $k$-nearest neighbours were not used. A kernel SVM and $k$NN both scale poorly to the
-hundreds of thousands of rows in each training set, and $k$NN's distances are dominated by the many billing features
-that do not matter. A linear SVM would scale, but it fits the same kind of linear boundary as the logistic regression,
-and the random forest and gradient boosting already capture non-linear patterns and interactions.
+Support vector machines and $k$-nearest neighbours were not used. Each training set has hundreds of thousands of rows,
+and the fit time of a kernel SVM grows at least with the square of the number of rows \citep{sklearn_svc}. A $k$NN
+model must compare every provider with every training row, and its distances weight all features equally, although
+some feature groups contributed almost nothing (Section~\ref{sec:results}). A linear SVM would scale, but its loss
+is closely related to that of the logistic regression \citep[sec.~9.5]{islp}, and the random forest and gradient boosting already capture
+non-linear patterns and interactions. Neural networks were not used either. The project guidelines exclude deep learning
+as the predictive model and allow a network with one hidden layer only as an illustrative comparison. A network without a
+hidden layer and with a sigmoid output is a logistic regression. One hidden layer \citep[sec.~10.1]{islp} adds non-linear
+patterns, which the two tree ensembles already capture. On tabular data, simpler models often do as well as neural
+networks \citep[sec.~10.6]{islp}.
 
 \subsection{Class imbalance}
-With one positive in every \nOneInProviders{} rows, a model trained naively learns to predict ``no'' for everyone. Two
-standard remedies were combined \citep{he_garcia_2009}. The first is undersampling: in the training years only, every
+With one positive in every \nOneInProviders{} rows, a model trained on the raw class balance is pushed towards
+predicting ``no'' for everyone \citep{he_garcia_2009}. Two standard remedies were combined. The first is undersampling: in the training years only, every
 positive was kept together with a random 10\% of the negatives, which makes the training set smaller and the classes
 less lopsided. The validation and test years were never subsampled. The second is class weights, which make a mistake
 on a positive count more in the model's loss than a mistake on a negative, and which handle the imbalance that remains.
+The logistic regression and the random forest used them; gradient boosting scored best without them.
 
-Undersampling made fitting about ten times faster and did not change the ranking: a logistic regression trained on all
-rows and on the subsample scored the same on the validation years (\gls{prauc} lift 10.7 and 10.8, recall in the top
-5\% 44.3\% and 44.1\%, mean of the three folds). It does shift the predicted probabilities upwards, because the model
+Undersampling made fitting about \subsampleSpeedup{} times faster without a measurable loss: a logistic regression trained on all
+rows and on the subsample scored nearly the same on the validation years (\gls{prauc} lift \subsamplePrAucAll{} and
+\subsamplePrAucSub{}, recall in the top 5\% \subsampleRecallAll{} and \subsampleRecallSub{}, mean of the three folds). The
+random forest was not fitted on all rows because of the fit time, so it was checked by keeping 5\% or 30\% of the negatives instead of
+10\% (Table~\ref{tab:forest-sensitivity}). Undersampling does shift the predicted probabilities upwards, because the model
 sees far fewer negatives than exist. For a model trained without class weights, a predicted probability $p$ can be
 mapped back to the full-data scale with $p' = \beta p / (\beta p - p + 1)$, where $\beta = 0.1$ is the share of
 negatives kept \citep{dalpozzolo_2015}. The mapping is strictly increasing in $p$, so it leaves the order of the
-providers unchanged, and with it every ranking metric. It matters only when the scores are read as probabilities,
-which the audit does not require.
+providers unchanged, and with it every ranking metric. It matters only when the scores are read as probabilities, which the audit does not require, so the scores were
+neither mapped back nor calibrated.
 
 \subsection{Metrics and tuning}
 Because the use is a ranking for audits, the metrics describe the top of the list. In each year, the providers were
-ranked by the model's score, its estimate of how likely the provider is to be excluded in the next three years, and an
+ranked by the model's score, which orders them by their estimated risk of exclusion in the next three years, and an
 audit was assumed to review the highest-scored providers first. The primary metric was the \gls{prauc}, reported as a
 lift over the base rate (the share of positives, so that random $=1$), since its raw value is tiny. To make it
 concrete, the report also gives the \emph{recall in the top 5\%} and \emph{top 1\%} of each year's providers: the
 share of the year's later-excluded providers that an audit of the 5\% or 1\% of providers with the highest scores would
-reach. With \nProvidersPerYearMin--\nProvidersPerYearMax{} providers a year, the top 5\% is between roughly 48,000 and
-62,000 providers. A fixed list length such as the top 100 or 1,000 was dropped: at this base rate such a list holds
-zero to two positives for every method, too few to tell methods apart. \gls{rocauc} is reported as a secondary
-measure; it rewards improvements in the middle of the list, which an audit never reaches. Accuracy was not used: a
-model that predicts ``no'' for everyone is right 99.99\% of the time (Section~\ref{sec:problem}), so accuracy would
-rank it above every useful model.
+reach. With \nProvidersPerYearMin--\nProvidersPerYearMax{} providers a year, the top 5\% is between about \topFiveListMin{} and
+\topFiveListMax{} providers. A fixed list length such as the top 1,000 was dropped when the baselines were evaluated: their
+top 0.1\%, a list of about that length, held zero to two positives per year, too few to tell methods apart. A share
+also keeps the audit effort comparable between years with different numbers of providers. \gls{rocauc} served only as a
+secondary measure, because it rewards improvements in the middle of the list, which an audit never reaches: on the
+validation years a logistic regression on the raw features had a higher \gls{rocauc} than the payment rule
+(\rocAucLogregRaw{} against \rocAucRulePayment) but caught fewer later-excluded providers in the top 5\%
+(\recallTopFivePctLogregRaw{} against \recallTopFivePctRulePayment). Accuracy was not used: a
+model that predicts ``no'' for everyone is right \accuracyAllNegative{} of the time (Section~\ref{sec:problem}), so accuracy
+would rank it above every useful model.
 
 Each metric was computed per validation year and averaged over the three folds. Its uncertainty was estimated with a
 paired bootstrap, which recomputes the metric on many resampled versions of the data to see how much it varies
-\citep[chap.~5]{islp}. The ordinary bootstrap draws the providers of a year with replacement. Here the same was done
-with weights: every provider of the year received a random weight drawn from a Poisson distribution with mean 1, which
-behaves like resampling with replacement in large samples and is cheap to compute. The metrics of all methods were
-recomputed on the same weights, which is what \emph{paired} means, and this was repeated 500 times on the validation years and 1,000 times on the test years. The 95\%
-confidence interval is the range between the 2.5th and 97.5th percentiles of the replicate values. The models were
-not refitted in each replicate, so the interval shows how much the metric would move with a different sample of
-providers and fraud cases, not how much it would move with a different training run. Because the methods share each
-replicate, the confidence interval of a \emph{difference} between two methods is much narrower than comparing two
-separate intervals. The numbers of replicates were set when the code was written and were not tuned; with 500 replicates each end of
-an interval rests on about a dozen of them, so the ends carry some simulation noise.
-% 500 is the default in src/medfraud/evaluate.py, 1,000 is set in notebook 05; no recorded reason for either (Gantt chart session).
-% Notebook 07_bootstrap_check.ipynb (Gantt chart session) tests whether they are enough; add its result here when it is done.
+\citep[sec.~5.2]{islp}. The ordinary bootstrap draws the $n$ providers of a year with replacement, so the number of
+times one provider is drawn is binomial with $n$ trials and probability $1/n$, which for large $n$ is very close to a
+Poisson distribution with mean 1. Here every provider of the year therefore received a random weight drawn from that
+Poisson distribution \citep{hanley_macgibbon_2006}, which is cheap to compute on a million rows. The metrics of all methods were
+recomputed on the same weights, which is what \emph{paired} means, and this was repeated \bootDevReplicates{} times per
+year. The 95\% confidence interval is the range between the 2.5th and 97.5th percentiles of the replicate values,
+averaged over the years. The models were not refitted in each replicate, so the interval shows how much the metric
+would move with a different sample of providers and fraud cases, not how much it would move with a different training
+run. Because the methods share each replicate, the confidence interval of a \emph{difference} between two methods
+removes the variation they have in common, and a difference was called clear only if its interval excluded zero. The
+years were resampled independently although many providers appear in several of them, so the intervals of multi-year
+means may be somewhat too narrow.
 
-Settings were chosen by the mean \gls{prauc} lift over the validation years. The \gls{prauc} was fixed as the primary
-metric before the results were known, and switching to another metric after seeing them would have looked like picking
+The number of replicates was tested rather than assumed. A pool of \bootPoolReplicates{} replicates per year served as the
+reference, and the intervals were recomputed many times from smaller numbers of replicates drawn from that pool. By a
+rule fixed before the check, a number was enough if the standard deviation of each interval end stayed below
+\bootNoiseShareLimit{} of the interval's width and every paired difference kept its verdict (interval contains zero or
+not) in at least \bootVerdictKeptLimit{} of the repeats. Of the numbers tested (100, 250, 500, 1,000 and 2,000),
+\bootDevReplicates{} was the smallest that passed on all three metrics. \bootFirstDevReplicates{} replicates, the number
+first used, failed on the validation years for \gls{prauc} lift (noise \bootFirstDevNoisePrAuc{} of the width) and for
+recall in the top 1\% (one comparison kept its verdict in \bootFirstDevVerdictTopOne{} of the repeats). With
+\bootDevReplicates{} replicates, the ends of the forest's top-5\% interval carry about \bootNoiseDevForest{} percentage points
+of simulation noise, and \bootVerdictsSame{} of the \bootVerdictsTotal{} paired comparisons agree with the reference.
+
+Settings were chosen by the mean \gls{prauc} lift over the validation years. The \gls{prauc} was chosen as the primary
+metric before any of the tuned models was fitted, and it was kept although it later proved unstable
+(Section~\ref{sec:reflection}): switching to another metric after seeing the results would have looked like picking
 the metric to fit the result. Unlike recall at a fixed share of the list, it also uses the whole ranking rather
 than a single cut-off. Choosing the best of several settings on the same years makes the validation results
 slightly optimistic, which is why the test years were kept apart.
