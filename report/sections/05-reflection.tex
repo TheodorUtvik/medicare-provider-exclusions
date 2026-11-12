@@ -12,7 +12,7 @@ ends with what I would do next.
 \paragraph{What the label measures.}
 The model predicts exclusion by the \gls{oig}, not fraud. Fraud that is never detected, or detected more than three years
 after the billing year, counts as a negative, so the negatives contain an unknown number of fraudulent providers: a
-positive--unlabelled problem. Of the providers excluded for fraud in 2021--2025 who had billed Part B earlier, about half
+positive--unlabelled problem \citep{bekker_davis_2020}. Of the providers excluded for fraud in 2021--2025 who had billed Part B earlier, about half
 had stopped billing four or more years before their exclusion, so with a three-year window they never become positive
 (notebook 01, §5e). The consequence for evaluation is that every metric is measured against \emph{detected} fraud; a model
 that finds undetected fraud is counted as wrong. The reported recall is therefore a statement about finding providers the
@@ -60,7 +60,7 @@ logistic regression \lockboxDiffFiveForestLogreg{} points, interval [\lockboxDif
 \lockboxDiffFiveForestLogregHi]), which is what a tie predicts: the choice made no measurable difference to performance.
 The forest also lost more recall from the validation to the test years (\lockboxDropForest{} points against
 \lockboxDropLogreg{}). That is consistent with selection: picking the highest of several noisy estimates favours the model
-whose estimate happened to be high, so the winner's validation score is optimistic. With one comparison this cannot be
+whose estimate happened to be high, so the winner's validation score is optimistic \citep{cawley_talbot_2010}. With one comparison this cannot be
 told apart from noise. The tie should have been broken by a rule fixed in advance, for example preferring the simpler model
 whenever the paired difference includes zero, in the spirit of the one-standard-error rule \citep[sec.~6.1.3]{islp}. On the
 validation years all three paired differences between the forest and the logistic regression included zero, so by that

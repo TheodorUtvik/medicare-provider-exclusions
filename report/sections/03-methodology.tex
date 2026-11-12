@@ -11,7 +11,7 @@
 The model is meant to rank providers in a year it has never seen, using only what was known before. Random $k$-fold
 cross-validation would break this twice: it would train on later years to predict earlier ones, and it would put the
 same provider, and the same exclusion, on both sides of the split. The validation therefore used a \emph{rolling
-origin} (Figure~\ref{fig:timeline}): to validate on billing year $T$, a model was trained on billing years 2013 to
+origin} \citep{tashman_2000} (Figure~\ref{fig:timeline}): to validate on billing year $T$, a model was trained on billing years 2013 to
 $T-3$, with the training window expanding as $T$ moved forward. The window expands rather than slides because every
 year holds few positives, and dropping the early years would throw some of them away. One validation year with its
 training years is a \emph{fold}.
@@ -57,7 +57,7 @@ include 2020, the first year of the COVID-19 pandemic, so the choices were also 
   split sets how different the trees are from one another: a smaller share gives more different trees.
   \item[Gradient boosting.] Gradient boosting \citep[sec.~8.2.3]{islp} builds trees one after another, each fitting
   what the previous ones got wrong, with every tree's contribution shrunk by a learning rate. It was fitted with
-  scikit-learn's \texttt{HistGradientBoostingClassifier}, with the learning rate, the size of the trees, the
+  scikit-learn's \texttt{HistGradientBoostingClassifier} \citep{sklearn}, with the learning rate, the size of the trees, the
   minimum leaf size, class weights and the number of trees tuned.
 \end{description}
 Every combination of settings was scored by the mean \gls{prauc} lift over the validation folds, and the best was
@@ -99,8 +99,9 @@ neither mapped back nor calibrated.
 \subsection{Metrics}
 Because the use is a ranking for audits, the metrics describe the top of the list. In each year, the providers were
 ranked by the model's score, which orders them by their estimated risk of exclusion in the next three years, and an
-audit was assumed to review the highest-scored providers first. The primary metric was the \gls{prauc}, reported as a
-lift over the base rate (the share of positives, so that random $=1$), since its raw value is tiny. To make it
+audit was assumed to review the highest-scored providers first. The primary metric was the \gls{prauc}, which describes imbalanced data better than the \gls{rocauc}
+\citep{saito_rehmsmeier_2015}. It was reported as a lift over the base rate (the share of positives, so that random
+$=1$), since its raw value is tiny. To make it
 concrete, the report also gives the \emph{recall in the top 5\%} and \emph{top 1\%} of each year's providers: the
 share of the year's later-excluded providers that an audit of the 5\% or 1\% of providers with the highest scores would
 reach. With \nProvidersPerYearMin--\nProvidersPerYearMax{} providers a year, the top 5\% is between about \topFiveListMin{} and
@@ -121,7 +122,7 @@ metric before any of the tuned models was fitted, and it was kept although it la
 (Section~\ref{sec:reflection}): switching to another metric after seeing the results would have looked like picking
 the metric to fit the result. Unlike recall at a fixed share of the list, it also uses the whole ranking rather
 than a single cut-off. Choosing the best of several settings on the same years makes the validation results
-slightly optimistic, which is why the test years were kept apart.
+slightly optimistic \citep{cawley_talbot_2010}, which is why the test years were kept apart.
 
 \subsection{Uncertainty}
 Each metric was computed per validation year and averaged over the three folds. Its uncertainty was estimated with a
