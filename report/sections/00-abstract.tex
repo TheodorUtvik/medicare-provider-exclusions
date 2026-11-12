@@ -5,7 +5,7 @@ Can billing data show which US Medicare providers will later be excluded for fra
 2013--2022 (\nPanelRows{} provider-years) and the federal exclusion list, I ranked providers by their risk of a fraud
 exclusion within three years. Features, settings and models were chosen by rolling-origin validation on 2018--2020, and
 the frozen models were then scored on 2021--2022, which played no part in any choice. A random forest caught
-\lockboxRecallFiveForest{} [\lockboxRecallFiveForestLo, \lockboxRecallFiveForestHi] of the later-excluded providers in the
+\lockboxRecallFiveForest{} (95\% CI [\lockboxRecallFiveForestLo, \lockboxRecallFiveForestHi]) of the later-excluded providers in the
 top 5\% of its list, against \lockboxRecallFiveRule{} for a rule comparing payment per patient within each specialty. A
 regularised logistic regression did about as well (\lockboxRecallFiveLogreg), and the two could not be told apart. Change from the previous year was the
 strongest signal for both models. The label measures detected fraud only, positives are few

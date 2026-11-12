@@ -107,20 +107,22 @@ the gaps should be checked again on new years, since each group has few positive
 \paragraph{Ethics and use.}
 The output ranks real providers, and every top-5\% list consists overwhelmingly of providers who were not excluded in the following three years.
 About one in \lockboxReviewsPerHitForest{} providers on it was later excluded, so it is a way to choose whom to review first, not
-evidence against anyone. Provider names and street addresses were not loaded into the modelling data, and the report
+evidence against anyone. Provider names and street addresses were not loaded into the modelling data
+(Section~\ref{sec:data}), and the report
 shows only counts and rates for groups of providers.
 %Should we state aggregates of what?
 
 \subsection{Next steps and what I learned}
 
 \paragraph{What I would do next.}
-Three very different model families reached statistically indistinguishable results, which suggests that the limit lies in
-the data and the label rather than the algorithm. For the same reason a small neural network was not added: it would most
+Three very different model families reached statistically indistinguishable results, which suggests that, within the precision of
+these estimates, the limit lies more in the data and the label than in the algorithm. For the same reason a small neural network was not added: it would most
 likely have tied as well. It could also only have been compared on the validation years, because the test years had
-already been opened. The most promising next steps add information rather than models:
-prescribing data (Medicare Part D) for the same providers; careful name matching to recover exclusions without an
-\gls{npi}, which would also give the models more positives to learn from; and several years of each provider's history as
-features. On the modelling side, positive--unlabelled learning addresses the label noise directly. An unsupervised anomaly
+already been opened. The most promising next steps therefore add information rather than models.
+Prescribing data (Medicare Part D) for the same providers would show behaviour that Part B billing does not cover.
+Careful name matching could recover exclusions without an \gls{npi}, which would widen the label beyond linked providers
+and give the models more positives to learn from. Several years of each provider's history as features would let the
+models see trends, where they now see only the change from one year to the next. On the modelling side, positive--unlabelled learning addresses the label noise directly. An unsupervised anomaly
 detector could rank unusual billing without using past exclusions for training, although its list would still have to be
 evaluated against them.
 %the last sentence, can we just state it like that?

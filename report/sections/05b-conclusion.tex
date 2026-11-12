@@ -1,15 +1,31 @@
 % !TEX root = ../main.tex
-% Skeleton added by Claude on 2026-11-12. Theodor writes this section himself.
-% 150-200 words, present tense (conclusions), one short paragraph per research question in the order of §1,
-% then one sentence on what it means for an audit. No new numbers: use the macros already in §4.
-%   Q1 (better than chance?): \lockboxRecallFiveForest{} and \lockboxRecallFiveLogreg{} in the top 5% against the 5% a
-%       random list catches; ROC-AUC \rocAucForestTest{} / \rocAucLogregTest{}.
-%   Q2 (better than the hand rule?): forest minus rule \lockboxDiffFiveForestRule{} points
-%       [\lockboxDiffFiveForestRuleLo, \lockboxDiffFiveForestRuleHi]; the three families tie with each other.
-%   Q3 (in practice, on unseen years?): drop from validation to test \lockboxDropForest{} (forest) and
-%       \lockboxDropLogreg{} (logistic regression) points, inside the intervals.
-%   Then: what the list is for (choosing whom to review first, not evidence), and the main limit (the label).
+% DRAFT written by Claude on 2026-11-12 at Theodor's request, from the results in §4. Every number is a macro.
+% Theodor: put it in your own words. Present tense for conclusions, past tense for what was found.
+% One paragraph per research question, in the order of §1, then what it means.
 \section{Conclusion}
 \label{sec:conclusion}
 
-CONCLUSION: TO BE WRITTEN (answer Q1--Q3 in order).
+The three research questions can be answered on the test years 2021--2022, which played no part in building the
+models.
+
+Billing data rank providers by their risk of a fraud exclusion far better than chance (question 1). The random forest
+caught \lockboxRecallFiveForest{} [\lockboxRecallFiveForestLo, \lockboxRecallFiveForestHi] of the later-excluded
+providers in the top 5\% of its list, where a random list catches 5\%. About one provider in
+\lockboxReviewsPerHitForest{} on the list was later excluded, against one in \lockboxReviewsPerHitRandom{} at random.
+
+Machine learning also beats the rule an auditor could apply by hand (question 2). In the top 5\% the forest's recall
+minus that of the payment-per-patient rule was \lockboxDiffFiveForestRule{} percentage points
+[\lockboxDiffFiveForestRuleLo, \lockboxDiffFiveForestRuleHi], and in the top 1\% \lockboxDiffOneForestRule{} points
+[\lockboxDiffOneForestRuleLo, \lockboxDiffOneForestRuleHi].
+The choice of model family mattered far less: the three families could not be told apart on the validation years, and
+the forest and the logistic regression remained tied on the test years. Both relied most on the change from the
+provider's previous year.
+
+The ranking held up on later years (question 3). Recall in the top 5\% fell by \lockboxDropForest{} points for the
+forest and \lockboxDropLogreg{} for the logistic regression from the validation to the test years, within the
+confidence intervals.
+
+The list is therefore a way to decide whom to review first, not evidence against anyone. It learns from detected fraud
+only, and with \nPositivesPerYearMin--\nPositivesPerYearMax{} positives a year its estimates remain uncertain. That
+three different model families reached the same level suggests that better data, rather than another algorithm, is the
+more promising way to improve it.
