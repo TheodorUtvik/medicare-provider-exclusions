@@ -54,6 +54,16 @@ from the start.
 %have we showed that a single positive near the top can double the PR-AUC? Should we show it?
 %Feel like this paragraph is somewhat messy and does not reflect so well.
 
+\paragraph{Interpretability.}
+Permutation importance shows what the models rely on, not what causes fraud, and not why a given provider is on the list.
+The strongest signal, the change from the previous year (Section~\ref{sec:results}), may partly be a consequence of an
+investigation rather than a warning of fraud, as discussed under time and drift. Shuffling related features as groups
+answers the problem of shared credit only between groups: within a group, the importance cannot be split. An audit team
+would also want a reason for each flagged provider. The logistic regression's coefficients give one global reading for
+all providers. Per-provider explanations for the forest, such as SHAP values \citep{lundberg_lee_2017}, were not computed,
+and they would be needed before the list is used in practice. That is one more argument for the simpler model when the two
+tie.
+
 \paragraph{Fairness.}
 The share of low-income (dual-eligible) patients was tested as a feature and left out: it did not improve recall in the
 top 5\% (\dualRecallWith{} with it, \dualRecallWithout{} without) but raised the share of the list drawn from the fifth of
