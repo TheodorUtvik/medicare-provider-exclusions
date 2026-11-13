@@ -25,8 +25,8 @@ training and as a validation label. Training on years up to $T-2$ would have put
 $T-2$ and in the label of validation year $T$.
 
 Three validation years (2018, 2019 and 2020; positives per year in Table~\ref{tab:panel-by-year}) were used for every
-choice: features, settings and models. The last two complete years, 2021 and 2022, are the test years. They were not
-loaded until the models were frozen. Their results were recorded the first time they were computed, and every later run
+choice: features, settings and models. The last two complete years, 2021 and 2022, are the test years. No model was fitted or scored on them, and no choice used them, until the models were frozen; only their row and positive
+counts were seen when the panel was built (Table~\ref{tab:panel-by-year}). Their results were recorded the first time they were computed, and every later run
 had to reproduce that record exactly. No feature, setting or model was chosen on these years, so the final result is
 free of the optimism that comes from choosing the best of several settings on the same data; the later analyses of the
 test years in Section~\ref{sec:results} describe the frozen models and changed nothing in them. The validation years
@@ -67,7 +67,13 @@ include 2020, the first year of the COVID-19 pandemic, so the choices were also 
 For the logistic regression and the random forest, the imputation medians, the standardisation (logistic regression
 only) and the specialty encoding were fitted on the training rows of each fold only, and a specialty not seen in training received all-zero indicators.
 Every combination of settings was scored by the mean \gls{prauc} lift over the validation folds, and the best was
-chosen (Table~\ref{tab:tuning}).
+chosen (Table~\ref{tab:tuning}). Section~\ref{sec:results} shows that this metric is unstable, so the saved results were also read by
+recall in the top 5\%. That would have chosen the same penalty for the logistic regression and the same minimum leaf size for the
+forest, whose two feature shares tied. For gradient boosting only the ten best settings by \gls{prauc} lift were saved, so this
+was not checked. Boosting had by far the largest grid (80 settings against 6 for each of the others), and its learning rate, leaf
+count, minimum leaf size and number of trees all lie at an edge of the grid. Runs with more trees and a smaller learning rate
+did not improve on it (notebook 04b: the \gls{prauc} lift was never higher and recall in the top 5\% at most a point higher), but larger
+trees were not tried. The forest's grid ran without the specialty indicators, which were added to the chosen setting afterwards.
 
 \input{tables/tuning_grids}
 

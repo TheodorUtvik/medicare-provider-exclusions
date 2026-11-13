@@ -48,8 +48,8 @@ everyone is right \accuracyAllNegative{} of the time). What matters is how many 
 list, which is what the metrics in Section~\ref{sec:method} measure.
 
 \paragraph{Earlier work.}
-\textcite{bauder_khoshgoftaar_2018} used the same two public sources, Medicare Part B billing and exclusion-list labels
-matched on the \gls{npi}, for billing years 2012--2015. Their labels marked a provider's billing \emph{during} an
+\textcite{bauder_khoshgoftaar_2018} used the same two kinds of public data, Medicare Part B billing (their files list billing by provider and procedure) and
+exclusion-list labels matched on the \gls{npi}, for billing years 2012--2015. Their labels marked a provider's billing \emph{during} an
 exclusion period, and they validated with stratified five-fold cross-validation, repeated ten times. Their best models
 reached a \gls{rocauc}, the area under the curve of true against false positive rate over all thresholds \citep[sec.~4.4.2]{islp}, of about 0.88, on rows of one provider, one procedure code and one place of service. This project differs in three
 ways. It predicts an exclusion that has not yet happened, so providers already excluded are removed. It validates on

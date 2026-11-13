@@ -14,7 +14,7 @@ healthcare provider has.
   \item[Billing (features).] \gls{cms}'s \emph{Medicare Physician \& Other Practitioners -- by Provider} files
   \citep{cms_partb}: one row per provider and billing year with the number of patients, services, charges and
   payments, split into drug and medical services, and the patients' age, sex, dual eligibility and risk score. Billing
-  years 2013--2022 were used: 2013 is the first year published, and 2022 is the last year whose three-year label window
+  years 2013--2022 were used: 2013 is the first year of this file, and 2022 is the last year whose three-year label window
   is complete (the version of the exclusion list used here ends in September 2026). Three years is therefore the longest
   window that leaves 2021 and 2022 with complete labels as test years. A shorter window would give fewer positives, and
   a two-year window is tested in Section~\ref{sec:results}. The files cover traditional (fee-for-service) Medicare
@@ -73,8 +73,11 @@ the panel was built: they are personal data and say nothing about how a provider
   \item \textbf{Drug versus medical payments:} the share of payments that is for drugs, and the non-drug payment per
         patient. Specialties that administer expensive drugs (e.g.\ rheumatology) otherwise look extreme on payment
         per patient whatever their behaviour. \gls{cms} hides the drug or the medical part of a provider's payments when
-        it covers ten or fewer patients; a hidden part was treated as zero, so a hidden drug part gives a drug share of 0
-        and a hidden medical part a share of 1.
+        it covers ten or fewer patients, and then also hides the other part, so neither can be recovered from the total payment,
+        which is always given. A hidden part was treated as zero, so a hidden drug part gives a drug share of 0
+        and a hidden medical part a share of 1. This applies to \shareOneHidden{} of the provider-years and
+        \nPositivesOneHidden{} (\shareOneHiddenPositives) of the positives. A part hidden for covering ten or fewer patients
+        is not necessarily small in dollars, so the drug share of these rows is approximate.
   \item \textbf{Peer percentiles:} each of the continuous features above as a percentile within the provider's specialty and year, so
         that a provider is compared with others doing the same work.
   \item \textbf{Year-over-year change} in patients, payment and services per patient.

@@ -21,11 +21,13 @@ The choice of model family mattered far less: the three families could not be to
 the forest and the logistic regression remained tied on the test years. Both relied most on the change from the
 provider's previous year.
 
-The ranking held up on later years (question 3). Recall in the top 5\% fell by \lockboxDropForest{} points for the
-forest and \lockboxDropLogreg{} for the logistic regression from the validation to the test years, within the
-confidence intervals.
+The ranking held up on later years, with a caveat for the forest (question 3). The mean recall in the top 5\% fell by
+\lockboxDropForest{} points for the forest and \lockboxDropLogreg{} for the logistic regression from the validation to the test
+years, within the confidence intervals. By year, the forest caught \lockboxFirstForestFive{} in 2021 and
+\lockboxSecondForestFive{} in 2022, the logistic regression \lockboxFirstLogregFive{} and \lockboxSecondLogregFive{}. With about
+\lockboxYearSe{} points of standard error for a single year, the forest's lower figure in 2022 is a warning, not a finding.
 
-Because the two models tie, I would recommend the logistic regression for use: it is simpler and faster to fit, its
+Because the two models tie, I would recommend the logistic regression for use: it is simpler and faster to fit, its recall was steadier between the two test years, its
 coefficients can be read directly, and per-provider explanations for the forest were not computed
 (Section~\ref{sec:reflection}).
 
