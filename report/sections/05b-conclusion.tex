@@ -25,6 +25,10 @@ The ranking held up on later years (question 3). Recall in the top 5\% fell by \
 forest and \lockboxDropLogreg{} for the logistic regression from the validation to the test years, within the
 confidence intervals.
 
+Because the two models tie, I would recommend the logistic regression for use: it is simpler and faster to fit, its
+coefficients can be read directly, and per-provider explanations for the forest were not computed
+(Section~\ref{sec:reflection}).
+
 The list is therefore a way to decide whom to review first, not evidence against anyone. It learns from detected fraud
 only, and with \nPositivesPerYearMin--\nPositivesPerYearMax{} positives a year its estimates remain uncertain. That
 three different model families reached the same level suggests that better data, rather than another algorithm, is the

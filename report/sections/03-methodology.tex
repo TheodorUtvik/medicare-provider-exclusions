@@ -8,8 +8,11 @@
 
 \subsection{Validation that respects time}
 The model is meant to rank providers in a year it has never seen, using only what was known before. Random $k$-fold
-cross-validation would break this twice: it would train on later years to predict earlier ones, and it would put the
-same provider, and the same exclusion, on both sides of the split. The validation therefore used a \emph{rolling
+cross-validation \citep[sec.~5.1.3]{islp} would break this twice: it would train on later years to predict earlier ones, and it would put the
+same provider, and the same exclusion, on both sides of the split. A rolling origin also lets a provider appear in
+both training and validation years, which is how the list would be used: an auditor knows a provider's earlier billing.
+What must not happen is that the same exclusion counts as a label on both sides, and the gap described below prevents
+that. The validation therefore used a \emph{rolling
 origin} \citep{tashman_2000} (Figure~\ref{fig:timeline}): to validate on billing year $T$, a model was trained on billing years 2013 to
 $T-3$, with the training window expanding as $T$ moved forward. The window expands rather than slides because every
 year holds few positives, and dropping the early years would throw some of them away. One validation year with its
@@ -47,18 +50,22 @@ include 2020, the first year of the COVID-19 pandemic, so the choices were also 
   within their specialty and year. Specialties differ widely in what they bill per patient, so a percentile compares
   each provider with others doing the same work (the same reason as for the peer-percentile features in
   Section~\ref{sec:data}). The rule is what an auditor could do by hand, and the benchmark machine learning has to beat.
-  \item[Logistic regression.] A logistic regression \citep[chap.~4]{islp} on standardised features with an L2 penalty,
+  \item[Logistic regression.] A logistic regression \citep[chap.~4]{islp} on standardised features with an L2 penalty \citep[sec.~6.2.1]{islp},
   missing values imputed with the training median plus a missing-value flag, and the specialty one-hot encoded. The
   penalty strength $C$, the inverse of the penalty, was tuned.
   \item[Random forest.] A random forest \parencites{breiman_2001}[chap.~8]{islp} of 300 trees, each reweighting its
   bootstrap sample to balance the classes. Two settings were tuned. The minimum leaf size is the fewest training rows a
-  leaf of a tree may hold: larger leaves give smoother trees that overfit less. The share of features considered at each
-  split sets how different the trees are from one another: a smaller share gives more different trees.
+  leaf of a tree may hold: larger leaves give smoother trees that overfit less \citep[sec.~8.1.1]{islp}. The share of features considered at each
+  split sets how different the trees are from one another: a smaller share gives more different trees \citep[sec.~8.2.2]{islp}.
+  Missing values were imputed as for the logistic regression.
   \item[Gradient boosting.] Gradient boosting \citep[sec.~8.2.3]{islp} builds trees one after another, each fitting
   what the previous ones got wrong, with every tree's contribution shrunk by a learning rate. It was fitted with
   scikit-learn's \texttt{HistGradientBoostingClassifier} \citep{sklearn}, with the learning rate, the size of the trees, the
-  minimum leaf size, class weights and the number of trees tuned.
+  minimum leaf size, class weights and the number of trees tuned. This implementation takes missing values as they are,
+  so it received neither imputation nor a missing-value flag.
 \end{description}
+For the logistic regression and the random forest, the imputation medians, the standardisation (logistic regression
+only) and the specialty encoding were fitted on the training rows of each fold only, and a specialty not seen in training received all-zero indicators.
 Every combination of settings was scored by the mean \gls{prauc} lift over the validation folds, and the best was
 chosen (Table~\ref{tab:tuning}).
 
@@ -67,14 +74,15 @@ chosen (Table~\ref{tab:tuning}).
 \paragraph{Models not used.}
 Support vector machines and $k$-nearest neighbours were not used. Each training set has hundreds of thousands of rows,
 and the fit time of a kernel SVM grows at least with the square of the number of rows \citep{sklearn_svc}. A $k$NN
-model must compare every provider with every training row, and its distances weight all features equally, although
+model must compare every provider with every training row, and its distances weight all features equally once they are on the same scale \citep[sec.~4.7.6]{islp}, although
 some feature groups contributed almost nothing (Section~\ref{sec:results}). A linear SVM would scale, but its loss
 is closely related to that of the logistic regression \citep[sec.~9.5]{islp}, and the random forest and gradient boosting already capture
 non-linear patterns and interactions. Neural networks were not used either. The project guidelines exclude deep learning
 as the predictive model and allow a network with one hidden layer only as an illustrative comparison. A network without a
 hidden layer and with a sigmoid output is a logistic regression. One hidden layer \citep[sec.~10.1]{islp} adds non-linear
-patterns, which the two tree ensembles already capture. On tabular data, simpler models often do as well as neural
-networks \citep[sec.~10.6]{islp}.
+patterns, which the two tree ensembles already capture. When methods perform about equally well, the simplest is
+preferred, and in the book's baseball-salary example a lasso predicted about as well as a neural network
+\citep[sec.~10.6]{islp}.
 
 \subsection{Class imbalance}
 With one positive in every \nOneInProviders{} rows, a model trained on the raw class balance is pushed towards
@@ -84,7 +92,7 @@ less lopsided. The validation and test years were never subsampled. The second i
 on a positive count more in the model's loss than a mistake on a negative, and which handle the imbalance that remains.
 The logistic regression and the random forest used them; gradient boosting scored best without them.
 
-Undersampling made fitting about \subsampleSpeedup{} times faster without a measurable loss: a logistic regression trained on all
+Undersampling made fitting about \subsampleSpeedup{} times faster without a measurable loss: a logistic regression (at its default penalty, $C = 1$, before tuning) trained on all
 rows and on the subsample scored nearly the same on the validation years (\gls{prauc} lift \subsamplePrAucAll{} and
 \subsamplePrAucSub{}, recall in the top 5\% \subsampleRecallAll{} and \subsampleRecallSub{}, mean of the three folds). The
 random forest was not fitted on all rows because of the fit time, so it was checked by keeping 5\% or 30\% of the negatives instead of
@@ -131,13 +139,15 @@ times one provider is drawn is binomial with $n$ trials and probability $1/n$, w
 Poisson distribution with mean 1. Here every provider of the year therefore received a random weight drawn from that
 Poisson distribution \citep{hanley_macgibbon_2006}, which is cheap to compute on a million rows. The metrics of all methods were
 recomputed on the same weights, which is what \emph{paired} means, and this was repeated \bootDevReplicates{} times per
-year. The 95\% confidence interval is the range between the 2.5th and 97.5th percentiles of the replicate values,
-averaged over the years. The models were not refitted in each replicate, so the interval shows how much the metric
+year. In each replicate the metric was averaged over the years, and the 95\% confidence interval is the range between the
+2.5th and 97.5th percentiles of these replicate means. The models were not refitted in each replicate, so the interval shows how much the metric
 would move with a different sample of providers and fraud cases, not how much it would move with a different training
 run. Because the methods share each replicate, the confidence interval of a \emph{difference} between two methods
 removes the variation they have in common, and a difference was called clear only if its interval excluded zero. The
-years were resampled independently although many providers appear in several of them, so the intervals of multi-year
-means may be somewhat too narrow.
+years were resampled independently although many providers appear in several of them, and one exclusion can make a
+provider's rows positive in two years, so the intervals of multi-year means may be somewhat too narrow. Wider intervals
+would still include zero for the difference between the forest and the logistic regression, so the tie stands; the forest's
+lead over the payment rule (Section~\ref{sec:results}) would have to widen a long way to include zero.
 
 The number of replicates was tested rather than assumed. A pool of \bootPoolReplicates{} replicates per year served as the
 reference, and the intervals were recomputed many times from smaller numbers of replicates drawn from that pool. By a

@@ -12,15 +12,15 @@ specialty, caught \recallTopFivePctRulePayment{} [\recallTopFivePctRulePaymentLo
 the later-excluded providers in the top 5\% of its list, about four times the 5\% a random list would catch. A logistic
 regression on the raw billing features did no better (\recallTopFivePctLogregRaw). Adding each provider's percentile
 among the peers in their specialty raised it to \recallTopFivePctLogregPeer, but the gain over the rule
-(\logregPeerDiffRule{} points [\logregPeerDiffRuleLo, \logregPeerDiffRuleHi]) could not be told apart from zero. The large
-step was features v1, which split drug from medical payments and added the specialty and the change from the
+(\logregPeerDiffRule{} points [\logregPeerDiffRuleLo, \logregPeerDiffRuleHi]) was within chance, since its interval includes zero. The large
+step was features v1, which split drug payments from medical payments and added the specialty and the change from the
 provider's previous year: \recallTopFivePctVoneBest{} [\recallTopFivePctVoneBestLo, \recallTopFivePctVoneBestHi]. With features v1 the three model families reached similar results
 (Table~\ref{tab:models-all-dev}, Figure~\ref{fig:models-all}): the tuned logistic regression caught
 \recallTopFivePctLogregTuned{} [\recallTopFivePctLogregTunedLo, \recallTopFivePctLogregTunedHi] in the top 5\%, the
 random forest \recallTopFivePctForestTuned{} [\recallTopFivePctForestTunedLo, \recallTopFivePctForestTunedHi] and
 gradient boosting \recallTopFivePctBoostingTuned{} [\recallTopFivePctBoostingTunedLo,
-\recallTopFivePctBoostingTunedHi]. The paired differences between the three all included zero, for recall in the top
-5\% and top 1\% and for \gls{prauc} lift.
+\recallTopFivePctBoostingTunedHi]. The intervals for the paired differences between the three all included zero, for recall in the top
+5\% and top 1\% and for \gls{prauc} lift, so no family was clearly better.
 
 \input{tables/models_all_dev}
 
@@ -37,29 +37,31 @@ Gradient boosting had the highest \gls{prauc} lift (\prAucLiftBoostingTuned{} ag
 forest), but the lead rested on a single year, \boostPrAucBestYear{} (\boostPrAucBestYearValue{} against at most
 \boostPrAucNextYearValue{} in the other two), and with two other random seeds its mean fell to
 \boostSeedPrAucMin{}--\boostSeedPrAucMax{}, below the forest. \gls{prauc} averages precision over the ranks of the positives, so
-with \nPositivesPerYearMin--\nPositivesPerYearMax{} positives per year one positive placed first in the list adds about
+with \nPositivesPerYearMin--\nPositivesPerYearMax{} positives per year, one positive placed first in the list adds about
 \onePositiveLiftMin{}--\onePositiveLiftMax{} to that year's lift. Recall at a fixed share of the list moved far less: refitting the
 forest with other seeds gave \forestSeedRecallFiveMin--\forestSeedRecallFiveMax{} in the top 5\%, against a \gls{prauc} lift of
 \forestSeedPrAucMin--\forestSeedPrAucMax. The comparison below therefore leads with recall.
 
 \subsection{Model choice and sensitivity}
-The three families could not be separated statistically, so the choice rested on point estimates and robustness. The
-random forest was chosen as the headline model: it had the highest recall in the top 5\% and top 1\%, a higher
+The three families could not be separated statistically, so the choice rested on point estimates and robustness. The %could not or could barely?
+random forest was chosen as the headline model, though none of its leads was statistically clear: it had the highest recall in the top 5\% and top 1\%, a higher
 \gls{prauc} lift than the logistic regression, and boosting's \gls{prauc} lead was not robust. The logistic regression was kept as a
-simple benchmark. Before the forest was frozen, its number of trees, share of features per split, leaf size, class
-weights, share of negatives kept and random seeds were changed one at a time (Table~\ref{tab:forest-sensitivity}), with
+simple benchmark. ``Headline'' here only means the model named before the test years were opened; both models are
+reported side by side there, and the conclusion recommends the logistic regression, for the reasons given in
+Section~\ref{sec:reflection}. Before the forest was frozen, its number of trees, share of features per split, leaf size, class
+weights, share of negatives kept, and random seeds were changed one at a time (Table~\ref{tab:forest-sensitivity}), with
 a rule fixed in advance: a change replaced the chosen setting only if its interval showed it clearly better on one metric
 and it was not worse on the other. No change met the rule. On recall in the top 5\%, plain bagging (every split may use
-every feature) and 10-row leaves were worse, with intervals below zero, in line with the argument that less correlated trees and larger
-leaves reduce variance \citep[sec.~8.2.2]{islp}. For every other change the interval included zero, so it could not
-be told apart from the chosen setting.
+every feature) and 10-row leaves were worse, with intervals below zero. This fits the book's account of variance: trees that
+all see every feature are more correlated, so averaging them reduces variance less \citep[sec.~8.2.2]{islp}, and trees with small leaves have more splits and higher variance \citep[sec.~8.1.1]{islp}. For every other change the interval included zero, so it could not
+be told apart from the chosen setting; for the number of trees this is expected, since a larger forest does not overfit \citep[sec.~8.2.1]{islp}.
 
 \input{tables/forest_sensitivity}
 
 \subsection{Robustness to the label definition}
-The label is a choice (Section~\ref{sec:data}). The frozen forest's settings were retrained and scored on the
+The fraud label could have been defined differently (Section~\ref{sec:data}). The frozen forest's settings were retrained and scored on the
 validation years under four other definitions (Table~\ref{tab:robustness}): any exclusion reason instead of fraud types
-only, a window of 2 or 5 years instead of 3, and training without providers who were excluded for fraud only after
+only, a window of 2 or 5 years instead of 3, and training without providers who were excluded for fraud only after % Can you expand the explanations of the four defintions to me in chat
 their window (negatives that are known to be wrong). Top-5\% recall stayed close to the main label's
 \robustMainRecallFive: \robustAllReasonsRecallFive{} with any exclusion reason, \robustWindowTwoRecallFive{} with a
 2-year window and \robustDropLateRecallFive{} without the late-excluded providers. Only the 5-year window was lower
@@ -70,20 +72,23 @@ features. The forest's recall in the top 5\% therefore did not hinge on the exac
 \input{tables/robustness}
 
 \subsection{Final evaluation on the test years}
-The frozen models were then scored on 2021 and 2022, years that played no part in any choice of features, settings or
+The frozen models were then scored on 2021 and 2022, years that played no part in any choice of features, settings or 
 model (Table~\ref{tab:lockbox}, Figure~\ref{fig:lockbox}). The random forest caught \lockboxRecallFiveForest{}
 [\lockboxRecallFiveForestLo, \lockboxRecallFiveForestHi] of the later-excluded providers in the top 5\% of its list and
 \lockboxRecallOneForest{} in the top 1\%; the logistic regression \lockboxRecallFiveLogreg{}
-[\lockboxRecallFiveLogregLo, \lockboxRecallFiveLogregHi] and \lockboxRecallOneLogreg{}; the rule
-\lockboxRecallFiveRule{} and \lockboxRecallOneRule. Both models caught about twice as many as the rule in the top 5\%
-(forest minus rule \lockboxDiffFiveForestRule{} points [\lockboxDiffFiveForestRuleLo, \lockboxDiffFiveForestRuleHi]) and at
+[\lockboxRecallFiveLogregLo, \lockboxRecallFiveLogregHi] and \lockboxRecallOneLogreg{}; the payment rule
+\lockboxRecallFiveRule{} and \lockboxRecallOneRule. Both models caught about twice as many as the payment rule in the top 5\%
+(forest minus payment rule \lockboxDiffFiveForestRule{} points [\lockboxDiffFiveForestRuleLo, \lockboxDiffFiveForestRuleHi]) and at
 least two and a half times as many in the top 1\%. The two models remained statistically tied, as on the validation years:
 forest minus logistic regression was \lockboxDiffFiveForestLogreg{} points [\lockboxDiffFiveForestLogregLo,
 \lockboxDiffFiveForestLogregHi] in the top 5\% and \lockboxDiffOneForestLogreg{} [\lockboxDiffOneForestLogregLo,
 \lockboxDiffOneForestLogregHi] in the top 1\%. Their \gls{rocauc} was \rocAucForestTest{} and \rocAucLogregTest{}, against
-\rocAucRuleTest{} for the rule. Top-5\% recall was lower than on the validation years by \lockboxDropForest{} points for the
+\rocAucRuleTest{} for the payment rule. On \gls{prauc} lift the logistic regression was nominally ahead
+(\lockboxPrAucLiftLogreg{} against \lockboxPrAucLiftForest{}), but the intervals in Table~\ref{tab:lockbox} overlap
+widely, and \gls{prauc} lift is the unstable metric discussed in the validation results above, so it does not break the
+tie. Top-5\% recall was lower than on the validation years by \lockboxDropForest{} points for the
 forest and \lockboxDropLogreg{} for the logistic regression, as expected after choosing settings on those years and
-inside the confidence intervals. The rule, which has no settings to tune, rose by \lockboxRiseRule{} points, so the
+inside the confidence intervals. The payment rule, which has no settings to tune, rose by \lockboxRiseRule{} points, so the
 years themselves also differ.
 
 \input{tables/lockbox_results}
@@ -97,27 +102,27 @@ years themselves also differ.
 \end{figure}
 
 For an auditor, a top-5\% list held one later-excluded provider per
-\lockboxReviewsPerHitForest{} reviewed, against one per \lockboxReviewsPerHitRandom{} for a random list. The forest's ranking was
+\lockboxReviewsPerHitForest{} reviewed, against one per \lockboxReviewsPerHitRandom{} for a random list (each the mean of the two years' ratios). The forest's ranking was
 well ordered: the share of later-excluded providers was \bandTopForest{} times the base rate in the top 0.1\% of the list and
-fell in every band below it, to \bandBottomForest{} times the base rate in the bottom half. The
-forest's raw scores are not probabilities, since class weights and the undersampling of negatives shift them; the
-ranking, not the score, is what the audit uses.
+fell in every slice of the list below it (0.1--1\%, 1--5\% and so on), to \bandBottomForest{} times the base rate in the bottom half.
+The scores themselves are not probabilities, because class weights and the undersampling of negatives shift them, so
+only the order of the providers should be used.
 
 \subsection{What drives the ranking}
 Permutation importance \citep{breiman_2001} measures how much a model relies on a feature. The feature's values were shuffled across the
 providers of the test years, which breaks their link to the label but keeps their distribution, and the drop in top-5\%
-recall was recorded. Correlated features share credit, so related features were shuffled together as groups
+recall was recorded. When two features carry much the same information, shuffling one costs little because the model can use the other, so each looks less important than it is. Related features were therefore shuffled together as groups
 (Figure~\ref{fig:importance}). Both models relied most on the change from the provider's previous year: shuffling the
 year-over-year features cost the forest \importanceTopGroupDrop{} and the logistic regression
 \importanceYoyDropLogreg{} percentage points. The forest spread the rest of its weight fairly evenly over services and
 payments per patient, the number of patients, the patients' risk scores and age, and the drug share, and hardly used
 specialty (\importanceSpecialtyDropForest{} points). A likely reason is that the peer percentiles, computed within each
-specialty, already carry that context. The logistic regression, which can only add effects, leaned on specialty
+specialty, already carry that context. The logistic regression can only add up one effect per feature, so it leaned on specialty directly
 (\importanceSpecialtyDropLogreg{} points). In its standardised coefficients, more services per patient
-(\coefServicesPerPatient) and more patients (\coefPatients) raised the predicted risk, while a higher drug share
-(\coefDrugShare) and a rise in patients from the previous year (\coefChangePatients) lowered it. Correlated features share
-credit here too, so a single coefficient should not be read alone.
-The spread across repeats was several points, so only the order of the leading groups is clear.
+(\coefServicesPerPatient) and more patients (\coefPatients) raised the predicted risk, while a higher share of payments for drugs
+(\coefDrugShare) and a rise in patients from the previous year (\coefChangePatients) lowered it. Because related features share
+credit, no single coefficient should be read alone.
+The importances varied by several points between repeats, so only the order of the leading groups is reliable.
 
 \begin{figure}[t]
   \caption{Permutation Importance of Feature Groups, Test Years 2021--2022}
@@ -135,17 +140,32 @@ questions were asked of each group: is it on the list in proportion to its share
 what share of its own positives does the list catch? Pooled over both years, the overall recall was
 \sliceRecallPooledForest.
 
-For rural and urban providers, individuals and organisations, and the fifths of low-income share, each group's share
+For rural and urban providers, individuals and organisations, and the five equal-sized groups ordered by share of low-income patients (fifths), each group's share
 of the list was close to its share of the positives. The fifth with the most low-income patients, among the providers whose share is known, held
-\sliceDualHighProviders{} of all providers but \sliceDualHighPositives{} of the positives and \sliceDualHighList{} of
+\sliceDualHighProviders{} of all providers but \sliceDualHighPositives{} of the positives and \sliceDualHighList{} of %is the text about fifth most low income, intul in line with its positives relevant for the subsection?
 the list: it was flagged often, but in line with its positives. Recall differed more. The list caught
 \sliceRecallRural{} of the \slicePosRural{} rural positives against \sliceRecallUrban{} of the urban ones, and
 \sliceDualLowRecall{} of the \sliceDualLowPositives{} positives in the fifth with the fewest low-income patients
-against \sliceDualHighRecall{} in the fifth with the most. In these years the list found more of the later-excluded
-providers who served many poor patients than of those who served few. Among specialties, nurse practitioners made up \sliceNurseList{} of
+against \sliceDualHighRecall{} in the fifth with the most. The second fifth caught none of its positives
+(Table~\ref{tab:slices}), which has to be read with the warning about small groups below. In these years the list found more of the later-excluded
+providers who served many low-income patients than of those who served few. Among specialties, nurse practitioners made up \sliceNurseList{} of
 the list but \sliceNursePositives{} of the positives, and chiropractors were under-flagged, with a recall of
 \sliceChiroRecall{} of \sliceChiroPositives{} positives. Recall ranged from \sliceStateRecallMin{} to \sliceStateRecallMax{} among the ten states with the most positives. Every group
 here has few positives: a recall based on the \slicePosRural{} rural positives has a standard error of about
 \sliceRuralSe{} points, so differences of ten or twenty points can arise by chance.
-
+The rural gap is therefore a reason to check again on new years, not a finding.
 \input{tables/fairness_slices}
+
+\subsection{How early the list warns}
+\label{sec:lag}
+The label counts an exclusion one, two or three years after the billing year. To see whether the list mainly finds
+providers who were excluded almost at once, the later-excluded providers of the test years were split by the years from
+the billing year to the exclusion (Table~\ref{tab:lag}). The forest caught \lagRecallOneForest{} of the \lagPosOne{}
+providers excluded after one year, \lagRecallTwoForest{} of the \lagPosTwo{} excluded after two years and
+\lagRecallThreeForest{} of the \lagPosThree{} excluded after three years; the logistic regression caught
+\lagRecallOneLogreg{}, \lagRecallTwoLogreg{} and \lagRecallThreeLogreg{}. The binomial standard errors are
+\lagSeMin--\lagSeMax{} points, so the recall did not differ clearly between the lags, and \lagShareCaughtLate{} of the
+providers the forest caught were excluded two or three years after the billing year. The list is therefore not limited
+to exclusions that followed almost at once. It cannot, however, separate an early warning from the effect of an
+investigation that began long before the exclusion (Section~\ref{sec:reflection}).
+\input{tables/lag_recall}

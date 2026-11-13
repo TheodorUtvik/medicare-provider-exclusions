@@ -50,49 +50,62 @@ target.
 
 \subsection{Features}
 All features came from the provider's own billing year, and year-over-year changes from the year before; nothing was
-computed across providers of different years. Provider names, street addresses, cities and ZIP codes were removed when
+computed across providers of different years. Counts and amounts were put on a log scale as $\log(1+x)$, so that a zero
+stays defined; submitted charges relative to the allowed amount were logged directly. A year-over-year change is the
+difference between this year's and last year's log value, and is missing for a provider with no row in the previous
+year. A peer percentile is the provider's rank, from 0 to 1, among all providers of the same specialty in the same
+billing year. Provider names, street addresses, cities and ZIP codes were removed when
 the panel was built: they are personal data and say nothing about how a provider bills.
-%do we need to explain why names and addresses are never loaded, or would that be redunandt?
 \begin{itemize}
   \item \textbf{Billing intensity:} patients, payment per patient, services per patient, number of different
         procedure codes, submitted charges relative to the allowed amount (all on a log scale, since they span several
         orders of magnitude). Totals were left out: a total equals the number of patients times a per-patient ratio, so
         on the log scale it is almost exactly the sum of two other features. With such collinear features a linear
-        model cannot separate their effects, and its coefficients become unstable \citep[sec.~3.3.3]{islp}.
-        % I dont quite understand that last sentence about meaningless.
+        model cannot separate their effects, and its coefficients are estimated less precisely, with larger standard
+        errors \citep[sec.~3.3.3]{islp}.
   \item \textbf{Patients:} average age and risk score. The share of patients who are also on Medicaid (low income)
-        was tested and left out. It is missing for \dualMissing{} of the rows. On the validation years the fifth of
+        was tested and left out. It is missing for \dualMissing{} of the rows. On the validation years the 20\% of
         providers with the highest share had \dualRateHighest{} times the average positive rate, but adding the feature
-        did not raise recall in the top 5\% (\dualRecallWith{} with it, \dualRecallWithout{} without). It only raised
-        that fifth's share of the list from \dualListWithout{} to \dualListWith. Leaving it out removes no provider from the
+        did not raise recall in the top 5\% (\dualRecallWith{} with it, \dualRecallWithout{} without; this was tested with the
+        logistic regression at its default penalty, $C = 1$, before the models were tuned). It only raised
+        that group's share of the list from \dualListWithout{} to \dualListWith. Leaving it out removes no provider from the
         ranking: providers serving poor patients are still scored on their billing (notebook 03b, §6c).
-        %do we need to show this empirically? Is it bad to leave out if there are fraudsters among there?
   \item \textbf{Drug versus medical payments:} the share of payments that is for drugs, and the non-drug payment per
         patient. Specialties that administer expensive drugs (e.g.\ rheumatology) otherwise look extreme on payment
-        per patient whatever their behaviour. 
-  \item \textbf{Peer percentiles:} each of the above as a percentile within the provider's specialty and year, so
+        per patient whatever their behaviour. \gls{cms} hides the drug or the medical part of a provider's payments when
+        it covers ten or fewer patients; a hidden part was treated as zero, so a hidden drug part gives a drug share of 0
+        and a hidden medical part a share of 1.
+  \item \textbf{Peer percentiles:} each of the continuous features above as a percentile within the provider's specialty and year, so
         that a provider is compared with others doing the same work.
   \item \textbf{Year-over-year change} in patients, payment and services per patient.
   \item \textbf{Specialty} (one-hot) and whether the provider is an organisation. \gls{cms} renamed \nSpecialtyRenames{} specialties,
         nearly all in 2016. A lookup table maps each old name to the new one, matched on the name and on the yearly
         number of providers continuing across the change, so that a specialty means the same in every year.
-        %Did we do the mapping? If so, how?
 \end{itemize}
+In all, the models use \nModelFeatures{} features (the continuous features and their peer percentiles, the
+year-over-year changes and the organisation flag), one indicator per specialty (\nSpecialtiesTrainMin--\nSpecialtiesTrainMax{}
+specialties, depending on the training years) and the missing-value flags.
 
 The patients' racial identity and the chronic-condition columns were not used. The counts by racial group are missing for
 \raceMissingMin--\raceMissingMax{} of the provider-years, depending on the group, and would raise fairness concerns as a
 feature. The chronic-condition columns exist only from 2017, so the training sets for validation years 2018 and 2019
 do not contain them at all, and the training set for 2020 contains them for one year out of five.
-% Should we explain why chronic is left out due to it exisiting only from 2017, or do you think it is implicit?
+
+The provider's state and its rural or urban location, given by the \gls{ruca} code in the same \gls{cms} file, were kept
+only to split the results in Section~\ref{sec:results}; they were not model features. Codes 1--3 count as urban and 4--10
+as rural.
 
 \subsection{Missing values and leakage}
 The billing totals, the patients' average age and their risk score had no missing values, so these features needed no
 imputation. Year-over-year changes are missing for all of 2013, the first year in the panel, and for providers who did
-not bill the year before (\yoyMissingMin--\yoyMissingMax{} of the rows in each year from 2014 to 2020). They were imputed
-with the training median plus a missing-value flag. The flag keeps the fact that a value is missing, which can itself
+not bill the year before (\yoyMissingMin--\yoyMissingMax{} of the rows in each year from 2014 to 2020). For the
+logistic regression and the random forest they were imputed with the training median plus a missing-value flag;
+gradient boosting takes missing values as they are. The flag keeps the fact that a value is missing, which can itself
 carry information (a provider with no previous year is new or returning), and the median is not pulled by extreme
-values.
-%Just saying "The billing totals are complete." seems short, weird, and non-descriptive to me."
+values. The flag is also 1 for every row of 2013, so it stands for two things in training: the first panel year, and a
+new or returning provider. The first year makes up \shareFirstYearTrainMin--\shareFirstYearTrainMax{} of the training
+rows, depending on the fold. Its share of positives (\posRateFirstYear) is close to that of 2014--2017
+(\posRateLaterYears), so it does not shift the base rate, but whether the two meanings behave alike was not tested.
 
 Providers already excluded in or before the billing year (\nAlreadyExcludedDropped{} provider-years) were removed: they were already caught, and keeping them would have leaked the answer.
 A leakage audit in the code checked that no provider was billed after their exclusion, that every billing year had a

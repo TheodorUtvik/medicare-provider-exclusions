@@ -10,9 +10,8 @@ Medicare, the US federal health insurance mainly for people aged 65 and over, pa
 \$\paymentsBnFirstYear{} billion (2013) and \$\paymentsBnLastYear{} billion (2022) a year to the 
 \nProvidersPerYearMin{}--\nProvidersPerYearMax{} doctors, therapists and other providers who billed its Part B
 programme (Section~\ref{sec:data}). Medicare handles more than a billion claims a year and can check only a small part
-of them: in 2012 its review contractors examined fewer than 1\% \citep{gao_2013_integrity}. The system therefore relies
-largely on providers billing honestly. Some providers bill for services that
-%Add that it is a trust-based system due to the amount of providers.
+of them: in 2012 its review contractors examined fewer than 1\% \citep{gao_2013_integrity}. The system is therefore
+largely trust-based: it relies on providers billing honestly. Some providers bill for services that
 were never delivered, were not needed, or were paid for with kickbacks. When the \gls{oig} of
 the US Department of Health and Human Services establishes such conduct, it can \emph{exclude} the provider: no federal health care programme, including Medicare and Medicaid, may then pay for what that provider furnishes,
 orders or prescribes \citep{oig_leie}. Several of the exclusion reasons used here require a criminal conviction, so an
@@ -42,31 +41,28 @@ is discussed in Section~\ref{sec:reflection}.
 \paragraph{How the prediction would be used.}
 The output is not a verdict on any provider but a \emph{ranking}: all providers of a year ordered from most to least
 likely to be excluded. An auditor with limited capacity works down the list and reviews the top. Two kinds of error
-follow. A \emph{miss} (a later-excluded provider low on the list) lets fraudulent billing continue; a \emph{false
+follow \citep[sec.~4.4.2]{islp}. A \emph{miss} (a later-excluded provider low on the list) lets fraudulent billing continue; a \emph{false
 alarm} (an honest provider high on the list) costs reviewer time and burdens an innocent provider. Because positives
-are so rare, almost every provider on any list is a false alarm, and accuracy is meaningless (predicting ``no'' for
+are so rare, almost every provider on any list is a false alarm, and accuracy is meaningless \citep[sec.~4.4.2]{islp} (predicting ``no'' for
 everyone is right \accuracyAllNegative{} of the time). What matters is how many of the year's positives end up near the top of the
 list, which is what the metrics in Section~\ref{sec:method} measure.
 
 \paragraph{Earlier work.}
 \textcite{bauder_khoshgoftaar_2018} used the same two public sources, Medicare Part B billing and exclusion-list labels
 matched on the \gls{npi}, for billing years 2012--2015. Their labels marked a provider's billing \emph{during} an
-exclusion period, and they validated with random five-fold cross-validation, repeated ten times. Their best models
-reached a \gls{rocauc} of about 0.88, on rows of one provider and one procedure code. This project differs in three
+exclusion period, and they validated with stratified five-fold cross-validation, repeated ten times. Their best models
+reached a \gls{rocauc}, the area under the curve of true against false positive rate over all thresholds \citep[sec.~4.4.2]{islp}, of about 0.88, on rows of one provider, one procedure code and one place of service. This project differs in three
 ways. It predicts an exclusion that has not yet happened, so providers already excluded are removed. It validates on
 later years only, so that no model is trained on the future (Section~\ref{sec:method}). And it ranks providers rather
 than classifying procedure rows, so it is judged by how many later-excluded providers reach the top of the list.
 
 \paragraph{Research questions.}
-% Better to write: "The problems as questions"? Or something like it.
 \begin{enumerate}
   \item Can a provider's billing data rank providers by their risk of a fraud exclusion better than chance?
   \item Does machine learning beat a simple rule an auditor could apply by hand: ranking providers by how much
         Medicare pays them per patient compared with others in their specialty? The comparison is within specialty
         because a normal payment depends on the work: a specialty that gives expensive drugs is paid more per patient
         whatever its behaviour (Section~\ref{sec:data}).
-        %bringing up specialty thing here. DId we talk about it before, or does it come later. WE wrtie it like some implicit statement, but it may not be to the reader. they might question the billing to speicalty link
-  \item Would the ranking have worked in practice, on years that played no part in building it (2021 and 2022, after
+  \item Does the ranking hold up in practice, on later years that played no part in building it (2021 and 2022, after
         the first year of the pandemic)?
-        %Did not get any wow factor reading this quesiton, its a little bland.
 \end{enumerate}
