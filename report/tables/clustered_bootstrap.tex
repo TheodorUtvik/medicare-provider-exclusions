@@ -1,0 +1,32 @@
+\begin{table}
+\caption{Paired Differences With Row-Level and Provider-Clustered Bootstrap Intervals}
+\label{tab:clustered-bootstrap}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lllcccc}
+\toprule
+ &  &  & Difference & Row-level 95\% CI & Clustered 95\% CI & Width ratio \\
+Years & Comparison & Metric &  &  &  &  \\
+\midrule
+validation 2018--2020 & forest - rule & recall top 5%, pts & +29.5 & [+23.1, +35.3] & [+23.0, +35.8] & 1.05 \\
+ &  & recall top 1%, pts & +17.4 & [+12.2, +22.1] & [+12.2, +22.4] & 1.03 \\
+ &  & PR-AUC lift & +15.3 & [+10.3, +33.6] & [+9.9, +38.9] & 1.24 \\
+ & forest - LR & recall top 5%, pts & +0.8 & [-3.8, +5.2] & [-4.0, +5.9] & 1.10 \\
+ &  & recall top 1%, pts & +1.1 & [-3.6, +5.7] & [-3.5, +5.3] & 0.94 \\
+ &  & PR-AUC lift & +4.6 & [-2.3, +21.6] & [-3.3, +26.1] & 1.23 \\
+ & LR - rule & recall top 5%, pts & +28.7 & [+22.3, +34.8] & [+21.4, +35.8] & 1.15 \\
+ &  & recall top 1%, pts & +16.3 & [+11.5, +21.2] & [+11.6, +21.4] & 1.01 \\
+ &  & PR-AUC lift & +10.8 & [+7.8, +17.5] & [+7.8, +19.1] & 1.16 \\
+test 2021--2022 & forest - rule & recall top 5%, pts & +20.5 & [+13.7, +26.9] & [+13.4, +28.4] & 1.13 \\
+ &  & recall top 1%, pts & +15.5 & [+9.7, +21.3] & [+9.5, +22.4] & 1.11 \\
+ &  & PR-AUC lift & +18.6 & [+10.8, +36.2] & [+10.9, +34.6] & 0.93 \\
+ & forest - LR & recall top 5%, pts & -0.9 & [-6.0, +3.6] & [-6.6, +4.3] & 1.14 \\
+ &  & recall top 1%, pts & +1.6 & [-3.6, +6.9] & [-4.1, +7.4] & 1.09 \\
+ &  & PR-AUC lift & -11.1 & [-92.7, +11.0] & [-90.4, +11.0] & 0.98 \\
+ & LR - rule & recall top 5%, pts & +21.4 & [+14.3, +28.0] & [+14.5, +29.1] & 1.06 \\
+ &  & recall top 1%, pts & +13.9 & [+9.4, +19.0] & [+9.0, +19.2] & 1.06 \\
+ &  & PR-AUC lift & +29.7 & [+10.1, +119.6] & [+10.7, +112.9] & 0.93 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\floatnote{Row-level: one Poisson weight per provider-year (as in the other tables). Clustered: one weight per provider, shared by all its rows in the years of the mean. Width ratio: clustered width divided by row-level width. Recall differences in percentage points; LR: logistic regression.}
+\end{table}

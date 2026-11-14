@@ -71,22 +71,25 @@ the panel was built: they are personal data and say nothing about how a provider
         ranking: providers serving poor patients are still scored on their billing.
   \item \textbf{Drug versus medical payments:} the share of payments that is for drugs, and the non-drug payment per
         patient. Specialties that administer expensive drugs (e.g.\ rheumatology) otherwise look extreme on payment
-        per patient whatever their behaviour. \gls{cms} hides the drug or the medical part of a provider's payments when
-        it covers ten or fewer patients, and then also hides the other part, so neither can be recovered from the total payment,
-        which is always given. A hidden part was treated as zero, so a hidden drug part gives a drug share of 0
-        and a hidden medical part a share of 1. This applies to \shareOneHidden{} of the provider-years and
-        \nPositivesOneHidden{} (\shareOneHiddenPositives) of the positives. A part hidden for covering ten or fewer patients
-        is not necessarily small in dollars, so the drug share of these rows is approximate.
+        per patient whatever their behaviour. \gls{cms} hides the drug or the medical part of a provider's payments when that part covers ten or fewer
+        patients, and then also hides the other part, so that the first cannot be worked out as the total minus the second.
+        The file marks which part was hidden for having few patients, and the total payment is always given. That part
+        was set to zero and the other to the total payment, so a provider whose drug part was marked has a drug share of 0,
+        and one whose medical part was marked has a drug share of 1. This applies to \shareOneHidden{} of the provider-years and
+        \nPositivesOneHidden{} (\shareOneHiddenPositives) of the positives. Ten or fewer patients need not mean a small amount,
+        so the drug share of these rows is approximate.
   \item \textbf{Peer percentiles:} each of the continuous features above as a percentile within the provider's specialty and year, so
         that a provider is compared with others doing the same work.
-  \item \textbf{Year-over-year change} in patients, payment and services per patient.
+  \item \textbf{Year-over-year change} in the logarithm of the number of patients, of the payment per patient and of the
+        services per patient, against the provider's own previous billing year.
   \item \textbf{Specialty} (one-hot) and whether the provider is an organisation. \gls{cms} renamed \nSpecialtyRenames{} specialties,
         nearly all in 2016. A lookup table maps each old name to the new one, matched on the name and on the yearly
         number of providers continuing across the change, so that a specialty means the same in every year.
 \end{itemize}
 In all, the models use \nModelFeatures{} features (the continuous features and their peer percentiles, the
 year-over-year changes and the organisation flag), one indicator per specialty (\nSpecialtiesTrainMin--\nSpecialtiesTrainMax{}
-specialties, depending on the training years) and the missing-value flags.
+specialties, depending on the training years) and three missing-value flags, one for each year-over-year change. The three
+are missing together, when the provider did not bill in the year before, so they carry the same information.
 
 The patients' racial identity and the chronic-condition columns were not used. The counts by racial group are missing for
 \raceMissingMin--\raceMissingMax{} of the provider-years, depending on the group, and would raise fairness concerns as a
@@ -107,7 +110,10 @@ carry information (a provider with no previous year is new or returning), and th
 values. The flag is also 1 for every row of 2013, so it stands for two things in training: the first panel year, and a
 new or returning provider. The first year makes up \shareFirstYearTrainMin--\shareFirstYearTrainMax{} of the training
 rows, depending on the fold. Its share of positives (\posRateFirstYear) is close to that of 2014--2017
-(\posRateLaterYears), so it does not shift the base rate, but whether the two meanings behave alike was not tested.
+(\posRateLaterYears), so it does not shift the base rate. To see whether the two meanings behave alike, the validation years were scored again
+with a separate column for the first panel year, so that the flag meant only a new or returning provider. The logistic
+regression's recall in the top 5\% did not change in any fold, and the forest's changed by \firstYearFlagDiffFiveForest{} points
+[\firstYearFlagDiffFiveForestLo, \firstYearFlagDiffFiveForestHi], within the spread that other random seeds give (Table~\ref{tab:forest-sensitivity}).
 
 Providers already excluded in or before the billing year (\nAlreadyExcludedDropped{} provider-years) were removed: they were already caught, and keeping them would have leaked the answer.
 A leakage audit in the code checked that no provider was billed after their exclusion, that every billing year had a

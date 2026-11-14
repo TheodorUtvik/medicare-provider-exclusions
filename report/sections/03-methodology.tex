@@ -150,10 +150,13 @@ year. In each replicate the metric was averaged over the years, and the 95\% con
 would move with a different sample of providers and fraud cases, not how much it would move with a different training
 run. Because the methods share each replicate, the confidence interval of a \emph{difference} between two methods
 removes the variation they have in common, and a difference was called clear only if its interval excluded zero. The
-years were resampled independently although many providers appear in several of them, and one exclusion can make a
-provider's rows positive in two years, so the intervals of multi-year means may be somewhat too narrow. Wider intervals
-would still include zero for the difference between the forest and the logistic regression, so the tie stands; the forest's
-lead over the payment rule (Section~\ref{sec:results}) would have to widen a long way to include zero.
+years were resampled independently although many providers appear in several of them: \clusterBootShareProvMultiYearTest{} of the
+test years' providers billed in both years, and \clusterBootSharePosMultiYearTest{} of the later-excluded providers were positive in
+both, so the intervals of multi-year means may be too narrow. They were therefore recomputed with one weight per provider,
+shared by its rows in every year. No interval became more than \clusterBootRatioMethodMax{} times as wide,
+and \clusterBootVerdictsChanged{} of \clusterBootVerdictsTotal{} paired comparisons changed their verdict: the forest and the logistic
+regression stayed tied, and the lead of both over the payment rule stayed clear (Section~\ref{sec:results}). The intervals of
+\gls{prauc} lift moved in both directions, because its replicate distribution is heavy-tailed. The intervals shown in the tables are those of the bootstrap by row.
 
 The number of replicates was tested rather than assumed. A pool of \bootPoolReplicates{} replicates per year served as the
 reference, and the intervals were recomputed many times from smaller numbers of replicates drawn from that pool. By a

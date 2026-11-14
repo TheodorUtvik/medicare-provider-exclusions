@@ -1,0 +1,20 @@
+\begin{table}
+\caption{A Separate Column for the First Panel Year, Validation Years 2018--2020}
+\label{tab:first-year-flag}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{llccc}
+\toprule
+ &  & Main & With first-year column & Difference [95\% CI] \\
+Model & Metric &  &  &  \\
+\midrule
+Random forest & PR-AUC lift & 18.0 & 17.8 & -0.2 [-4.9, +2.3] \\
+ & Recall top 1\%, \% & 23.2 & 22.6 & -0.5 [-2.0, +1.4] \\
+ & Recall top 5\%, \% & 49.1 & 49.6 & +0.5 [-1.6, +2.8] \\
+Logistic regression & PR-AUC lift & 13.4 & 13.5 & +0.1 [-0.0, +0.3] \\
+ & Recall top 1\%, \% & 22.1 & 22.4 & +0.3 [+0.0, +0.9] \\
+ & Recall top 5\%, \% & 48.3 & 48.3 & +0.0 [-0.3, +0.0] \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\floatnote{Mean over the three validation years. The column is 1 for every 2013 training row, so the missing-value flag of the year-over-year changes only marks new or returning providers. Differences with 95\% paired bootstrap confidence intervals (CI).}
+\end{table}

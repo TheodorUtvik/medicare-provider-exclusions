@@ -44,10 +44,10 @@ forest with other seeds gave \forestSeedRecallFiveMin--\forestSeedRecallFiveMax{
 
 \subsection{Model choice and sensitivity}
 The three families could not be separated statistically, so the choice rested on point estimates and robustness. The %could not or could barely?
-random forest was chosen as the headline model, though none of its leads was statistically clear: it had the highest recall in the top 5\% and top 1\%, a higher
+random forest was the model named before the test years were opened, though none of its leads was statistically clear: it had the highest recall in the top 5\% and top 1\%, a higher
 \gls{prauc} lift than the logistic regression, and boosting's \gls{prauc} lead was not robust. The logistic regression was kept as a
-simple benchmark. ``Headline'' here only means the model named before the test years were opened; both models are
-reported side by side there, and the conclusion recommends the logistic regression, for the reasons given in
+simple benchmark. The tables and figures of the test years label the forest ``headline''; that means only that it was
+named before the test years were opened. Both models are reported side by side there, and the conclusion recommends the logistic regression, for the reasons given in
 Section~\ref{sec:reflection}. Before the forest was frozen, its number of trees, share of features per split, leaf size, class
 weights, share of negatives kept, and random seeds were changed one at a time (Table~\ref{tab:forest-sensitivity}), with
 a rule fixed in advance: a change replaced the chosen setting only if its interval showed it clearly better on one metric
@@ -71,18 +71,22 @@ training and validation years, which leaves one to three training years, and the
 features. The forest's recall in the top 5\% therefore did not hinge on the exact label definition. The logistic regression's moved more (its
 main-label recall was \robustMainRecallFiveLogreg): \robustAllReasonsRecallFiveLogreg{} with any exclusion reason,
 \robustWindowTwoRecallFiveLogreg{} with a 2-year window, \robustDropLateRecallFiveLogreg{} without the late-excluded providers and
-\robustWindowFiveRecallFiveLogreg{} with a 5-year window. A different label also changes how many providers are positive, so recall is
+\robustWindowFiveRecallFiveLogreg{} with a 5-year window. The row without the late-excluded providers is a weak test of
+cleaner negatives: it removed only \dropLateFitRowsMin--\dropLateFitRowsMax{} of the rows each model was fitted on (at most
+\dropLateFitShareMax{} of them), because most of the removed rows were not in the 10\% sample of negatives anyway. The
+logistic regression, whose strong penalty cannot react to so few rows, did not move, and the forest's change is about the
+size that refitting with other random seeds gives (Table~\ref{tab:forest-sensitivity}). A different label also changes how many providers are positive, so recall is
 not strictly comparable between rows, but the logistic regression's fall with any exclusion reason is larger than the forest's.
 
 \input{tables/robustness}
 
 \subsection{Final evaluation on the test years}
 The frozen models were then scored on 2021 and 2022, years that played no part in any choice of features, settings or 
-model (Table~\ref{tab:lockbox}, Figure~\ref{fig:lockbox}). The random forest caught \lockboxRecallFiveForest{}
-[\lockboxRecallFiveForestLo, \lockboxRecallFiveForestHi] of the later-excluded providers in the top 5\% of its list and
-\lockboxRecallOneForest{} in the top 1\%; the logistic regression \lockboxRecallFiveLogreg{}
-[\lockboxRecallFiveLogregLo, \lockboxRecallFiveLogregHi] and \lockboxRecallOneLogreg{}; the payment rule
-\lockboxRecallFiveRule{} and \lockboxRecallOneRule. Both models caught about twice as many as the payment rule in the top 5\%
+model (Table~\ref{tab:lockbox}, Figure~\ref{fig:lockbox}). The random forest caught \lockboxRecallFiveForestDec{}
+[\lockboxRecallFiveForestDecLo, \lockboxRecallFiveForestDecHi] of the later-excluded providers in the top 5\% of its list and
+\lockboxRecallOneForest{} in the top 1\%; the logistic regression \lockboxRecallFiveLogregDec{}
+[\lockboxRecallFiveLogregDecLo, \lockboxRecallFiveLogregDecHi] and \lockboxRecallOneLogreg{}; the payment rule
+\lockboxRecallFiveRuleDec{} and \lockboxRecallOneRule. Both models caught about twice as many as the payment rule in the top 5\%
 (forest minus payment rule \lockboxDiffFiveForestRule{} points [\lockboxDiffFiveForestRuleLo, \lockboxDiffFiveForestRuleHi]) and at
 least two and a half times as many in the top 1\%. The two models remained statistically tied, as on the validation years:
 forest minus logistic regression was \lockboxDiffFiveForestLogreg{} points [\lockboxDiffFiveForestLogregLo,
@@ -100,7 +104,8 @@ The two years differed more than the means suggest (Table~\ref{tab:lockbox-years
 \lockboxFirstForestFive{} of the \lockboxFirstPositives{} later-excluded providers in 2021 and \lockboxSecondForestFive{} of the
 \lockboxSecondPositives{} in 2022, a gap of \lockboxForestYearGap{} points; the logistic regression caught
 \lockboxFirstLogregFive{} and \lockboxSecondLogregFive{}, and the payment rule \lockboxFirstRuleFive{} and
-\lockboxSecondRuleFive. The binomial standard error of one year's recall is about \lockboxYearSe{} points, so the forest's fall in
+\lockboxSecondRuleFive. (The means in Table~\ref{tab:lockbox} are means of the unrounded yearly values, so they can differ
+by a tenth from the mean of the rounded entries here.) The binomial standard error of one year's recall is about \lockboxYearSe{} points, so the forest's fall in
 2022 is not clear evidence of decay, but the two-year mean hides it. \gls{prauc} lift also swapped the order of the models between the
 years (logistic regression \lockboxFirstLiftLogreg{} then \lockboxSecondLiftLogreg, forest \lockboxFirstLiftForest{} then
 \lockboxSecondLiftForest), another sign of how unstable that metric is. The two models also did not send auditors to the
@@ -138,7 +143,8 @@ year-over-year features cost the forest \importanceTopGroupDrop{} and the logist
 payments per patient, the number of patients, the patients' risk scores and age, and the drug share, and hardly used
 specialty (\importanceSpecialtyDropForest{} points). A likely reason is that the peer percentiles, computed within each
 specialty, already carry that context. The logistic regression can only add up one effect per feature, so it leaned on specialty directly
-(\importanceSpecialtyDropLogreg{} points). In the standardised coefficients of the model trained on 2013--2019 (the one that scored 2022), more services per patient
+(\importanceSpecialtyDropLogreg{} points). In the standardised coefficients of the model trained on 2013--2019 (the one that scored 2022; per standard deviation of each feature, for the features on their own scale and not their peer
+percentiles), more services per patient
 (\coefServicesPerPatient) and more patients (\coefPatients) raised the predicted risk, while a higher share of payments for drugs
 (\coefDrugShare) and a rise in patients from the previous year (\coefChangePatients), at a given number of patients, lowered it. Because related features share
 credit, no single coefficient should be read alone.
@@ -196,3 +202,11 @@ providers the forest caught were excluded two or three years after the billing y
 to exclusions that followed almost at once. It cannot, however, separate an early warning from the effect of an
 investigation that began long before the exclusion (Section~\ref{sec:reflection}).
 \input{tables/lag_recall}
+
+A second timing limit is when the data arrive. \gls{cms} publishes a billing year about sixteen months after it ends \citep{cms_partb}: the 2023
+data appeared in April 2025. A list built from billing year $t$ could therefore be used only from about the
+spring of $t+2$, when the exclusions one year after the billing year have already happened. Those were \lagPosOne{} of the
+test years' positives. The other \lagSharePositivesLate{} were excluded two or three years after the billing year, and the
+forest caught \lagRecallLateForest{} of them and the logistic regression \lagRecallLateLogreg{}, about as much as over all positives
+(Section~\ref{sec:results}). The list's recall therefore does not rest on exclusions that would already be past when the
+data arrive. Some of the two-year exclusions also fall before that date, which this split does not remove.

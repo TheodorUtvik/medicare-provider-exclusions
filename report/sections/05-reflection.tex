@@ -54,7 +54,7 @@ number of positives alone. A future study with so few positives should fix recal
 from the start.
 
 \paragraph{Choosing among tied models.}
-The forest was chosen as the headline model on point estimates, among models that could not be separated statistically
+The forest was named before the test years on point estimates, among models that could not be separated statistically
 (Section~\ref{sec:results}). On the test years the logistic regression was nominally ahead in the top 5\% (forest minus
 logistic regression \lockboxDiffFiveForestLogreg{} points, interval [\lockboxDiffFiveForestLogregLo,
 \lockboxDiffFiveForestLogregHi]), which is what a tie predicts: the choice made no measurable difference to recall. It did make a difference to which providers
@@ -66,9 +66,10 @@ With one comparison, and one year's worth of positives, this cannot be
 told apart from noise. The tie should have been broken by a rule fixed in advance, for example preferring the simpler model
 whenever the paired difference includes zero, in the spirit of the one-standard-error rule \citep[sec.~6.1.3]{islp}. On the
 validation years all three paired differences between the forest and the logistic regression included zero, so by that
-rule the logistic regression would have been the headline model, with recall that cannot be told apart from the forest's. It is faster to fit, its recall was steadier from one test year to the next, and its
+rule the logistic regression would have been the model named before the test years, with recall that cannot be told apart from the forest's. It is faster to fit, its recall was steadier from one test year to the next, and its
 coefficients can be read directly as changes in the log odds \citep[sec.~4.3.1]{islp}. One thing counts against it: its recall
-changed more than the forest's when the label was defined differently (Table~\ref{tab:robustness}).
+changed more than the forest's when the label was defined differently (Table~\ref{tab:robustness}). The recommendation is a
+judgement made after the test years were seen, not a result of the frozen comparison.
 
 \paragraph{What the strongest signal means.}
 Providers already excluded in or before the billing year
@@ -80,8 +81,10 @@ numbers fell by more than half were followed by exclusion in the very next year 
 \dropExclNextYearWithout{} of the other positive rows, so large falls tend to come closer to the exclusion. These data cannot
 separate the two explanations. Splitting recall by the years from the billing year to the exclusion
 (Section~\ref{sec:lag}) shows that the list is not limited to exclusions that followed almost at once, but it still
-cannot separate an early warning from an investigation that was already under way. The flag for a missing change also mixes the first panel year with new or returning
-providers (Section~\ref{sec:data}); whether the two behave alike was not tested.
+cannot separate an early warning from an investigation that was already under way. Timing is a second limit: \gls{cms} publishes a billing year only about sixteen months after it ends, so a list
+built from year $t$ could be used from about the spring of $t+2$ (Section~\ref{sec:lag}). The flag for a missing change also mixes the first panel year with new or returning
+providers (Section~\ref{sec:data}); giving the first panel year its own column changed neither model's recall beyond the spread of random seeds
+(Section~\ref{sec:data}), so the ranking does not depend on how the flag is coded.
 
 \paragraph{Interpretability.}
 Permutation importance shows what the models rely on, not what causes fraud, and not why a given provider is on the list.
@@ -114,6 +117,16 @@ the gaps should be checked again on new years, since each group has few positive
 group differs from the others in several ways at once (specialty mix, size, billing pattern, how closely it has been
 audited), so a gap in recall cannot be traced to one cause with these data, and splitting the \slicePosRural{} rural
 positives further by specialty would leave too few in each group.
+
+\paragraph{List length and audit capacity.}
+This report does not know how many providers an auditor can review, and no figure for it was used. The top 5\% is a list of
+\topFiveListMin--\topFiveListMax{} providers a year, which may be more than a review team could work through. The top 1\%,
+a fifth as long, still caught \lockboxRecallOneForest{} of the later-excluded providers for the forest and
+\lockboxRecallOneLogreg{} for the logistic regression, against \lockboxRecallOneRule{} for the payment rule, so the ranking is
+useful for a smaller team too, with fewer positives behind each figure. A list of about 1,000 providers (roughly the top
+0.1\%) was too short to compare methods, since the baselines found zero to two positives a year in it (Section~\ref{sec:method}),
+although the forest's top 0.1\% held providers with \bandTopForest{} times the average rate of later exclusion. A team would work
+down the list as far as its capacity allows, and the comparison between the models is least reliable at the shortest lists.
 
 \paragraph{Ethics and use.}
 The output ranks real providers, and every top-5\% list consists overwhelmingly of providers who were not excluded in the following three years.

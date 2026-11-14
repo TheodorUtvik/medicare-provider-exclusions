@@ -9,7 +9,7 @@ The three research questions can be answered on the test years 2021--2022, which
 models.
 
 Billing data rank providers by their risk of a fraud exclusion far better than chance (question 1). The random forest
-caught \lockboxRecallFiveForest{} [\lockboxRecallFiveForestLo, \lockboxRecallFiveForestHi] of the later-excluded
+caught \lockboxRecallFiveForestDec{} [\lockboxRecallFiveForestDecLo, \lockboxRecallFiveForestDecHi] of the later-excluded
 providers in the top 5\% of its list, where a random list catches 5\%. About one provider in
 \lockboxReviewsPerHitForest{} on the list was later excluded, against one in \lockboxReviewsPerHitRandom{} at random.
 
@@ -27,7 +27,8 @@ years, within the confidence intervals. By year, the forest caught \lockboxFirst
 \lockboxSecondForestFive{} in 2022, the logistic regression \lockboxFirstLogregFive{} and \lockboxSecondLogregFive{}. With about
 \lockboxYearSe{} points of standard error for a single year, the forest's lower figure in 2022 is a warning, not a finding.
 
-Because the two models tie, I would recommend the logistic regression for use: it is simpler and faster to fit, its recall was steadier between the two test years, its
+Because the two models tie, I would recommend the logistic regression for use (a judgement made after the test years were seen, not a result of the
+frozen comparison): it is simpler and faster to fit, its recall was steadier between the two test years, its
 coefficients can be read directly, and per-provider explanations for the forest were not computed
 (Section~\ref{sec:reflection}).
 
