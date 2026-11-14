@@ -149,5 +149,24 @@ models see trends, where they now see only the change from one year to the next.
 detector could rank unusual billing without using past exclusions for training, although its list would still have to be
 evaluated against them.
 
-% TODO (Theodor): what I learned, in my own words (2-4 sentences).
-WRITE THIS IN A FEW DAYS
+\paragraph{What I learned.}
+% Drafted by Claude on 2026-11-14 at Theodor's request, to see the report with the section filled in. Theodor: rewrite in
+% your own words and keep only what is true of you; every sentence is anchored in a section above.
+The main thing I learned is that decisions made before any model is fitted shape the result more than the model does. The
+label is an exclusion, not fraud, so every recall figure is about fraud that was already detected, and even splitting by the
+years to exclusion could not separate an early warning from an investigation already under way. Better inputs (peer-relative
+and split payments, and the change from the previous year) raised the logistic regression's recall in the top 5\% on the
+validation years from \recallTopFivePctLogregRaw{} to \recallTopFivePctVoneBest{}, while three model families ended up tied. The
+strongest of those inputs, the change from the previous year, is also the one I trust least as an early warning.
+
+I also learned that a choice left open gets made later, with the results in view. Fixing the validation design and freezing
+the models before the test years were scored kept my choices out of the test result. But I chose \gls{prauc} lift without
+asking what a single positive does to it when a year has so few, I broke the tie between the forest and the logistic
+regression on point estimates, and I first reported the two test years as one mean, which hid that the forest fell from
+\lockboxFirstForestFive{} to \lockboxSecondForestFive{} in the second year. A tie rule fixed in advance would have pointed to the
+logistic regression, the model I now recommend, and a result for each year would have shown the fall at once.
+
+Finally, results from AI-written code and outside reviews both needed checking. The number of bootstrap replicates the AI
+first set failed when tested, and reviews of the draft found things I had not asked about: two checks run on an untuned
+model, the missing result for each test year, and when the billing data would actually reach an auditor. Asking what each
+number was computed with, on which data, and by when it could be known is the habit I take from this.
