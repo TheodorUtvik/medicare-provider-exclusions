@@ -13,8 +13,7 @@ ends with what I would do next.
 The model predicts exclusion by the \gls{oig}, not fraud. Fraud that is never detected, or detected more than three years
 after the billing year, counts as a negative, so the negatives contain an unknown number of fraudulent providers: a
 positive--unlabelled problem \citep{bekker_davis_2020}. Of the providers excluded for fraud in 2021--2025 who had billed Part B earlier, about half
-had stopped billing four or more years before their exclusion (the data do not say why), so with a three-year window they never become positive
-(notebook 01, §5e). The consequence for evaluation is that every metric is measured against \emph{detected} fraud; a model
+had stopped billing four or more years before their exclusion (the data do not say why), so with a three-year window they never become positive. The consequence for evaluation is that every metric is measured against \emph{detected} fraud; a model
 that finds undetected fraud is counted as wrong (its hit is scored as a false positive). The reported recall is therefore a statement about finding providers the
 \gls{oig} will act on, which is also the use case.
 %SHOULD i reference notebooks? Ask VEGARD
@@ -68,7 +67,8 @@ told apart from noise. The tie should have been broken by a rule fixed in advanc
 whenever the paired difference includes zero, in the spirit of the one-standard-error rule \citep[sec.~6.1.3]{islp}. On the
 validation years all three paired differences between the forest and the logistic regression included zero, so by that
 rule the logistic regression would have been the headline model, with recall that cannot be told apart from the forest's. It is faster to fit, its recall was steadier from one test year to the next, and its
-coefficients can be read directly as changes in the log odds \citep[sec.~4.3.1]{islp}.
+coefficients can be read directly as changes in the log odds \citep[sec.~4.3.1]{islp}. One thing counts against it: its recall
+changed more than the forest's when the label was defined differently (Table~\ref{tab:robustness}).
 
 \paragraph{What the strongest signal means.}
 Providers already excluded in or before the billing year

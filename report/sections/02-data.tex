@@ -31,15 +31,14 @@ patients.
 \subsection{Linking and the label}
 Only \leieNpiSharePct\% of all exclusions and \leieFraudNpiSharePct\% of the fraud-related ones carry an \gls{npi}. Many of
 the excluded are not billing practitioners: the largest groups among the fraud-related exclusions include company
-employees, business owners and unaffiliated individuals (notebook 01, §1). Only a small share of the exclusions could
+employees, business owners and unaffiliated individuals. Only a small share of the exclusions could
 therefore be linked to a billing record. Name matching could link more, but risks attaching a fraud label to the wrong
 person; the project used \gls{npi} matches only.
 
 The label (Section~\ref{sec:problem}) used the seven exclusion reasons that concern fraud, false claims, kickbacks and
 unnecessary services (Social Security Act §1128(a)(1), (a)(3), (b)(1), (b)(6), (b)(7), (b)(16) and §1128A). Other
 reasons, such as licence revocation, patient abuse or drug offences, showed a weaker billing pattern: these providers
-were less often at the top of their specialty on services per patient and on the number of procedure codes (notebook
-01, §4c). They were used only as a robustness check.
+were less often at the top of their specialty on services per patient and on the number of procedure codes. They were used only as a robustness check.
 
 The resulting panel has \nPanelRows{} provider-years and \nPositivesTotal{} positives from \nPositiveProviders{}
 providers (\nPositivesPerYearMin--\nPositivesPerYearMax{} per year; Table~\ref{tab:panel-by-year}). With
@@ -69,7 +68,7 @@ the panel was built: they are personal data and say nothing about how a provider
         did not raise recall in the top 5\% (\dualRecallWith{} with it, \dualRecallWithout{} without; this was tested with the
         logistic regression at its default penalty, $C = 1$, before the models were tuned). It only raised
         that group's share of the list from \dualListWithout{} to \dualListWith. Leaving it out removes no provider from the
-        ranking: providers serving poor patients are still scored on their billing (notebook 03b, §6c).
+        ranking: providers serving poor patients are still scored on their billing.
   \item \textbf{Drug versus medical payments:} the share of payments that is for drugs, and the non-drug payment per
         patient. Specialties that administer expensive drugs (e.g.\ rheumatology) otherwise look extreme on payment
         per patient whatever their behaviour. \gls{cms} hides the drug or the medical part of a provider's payments when
@@ -113,4 +112,4 @@ rows, depending on the fold. Its share of positives (\posRateFirstYear) is close
 Providers already excluded in or before the billing year (\nAlreadyExcludedDropped{} provider-years) were removed: they were already caught, and keeping them would have leaked the answer.
 A leakage audit in the code checked that no provider was billed after their exclusion, that every billing year had a
 complete label window, that in every validation fold no exclusion counted both as a training and as a validation label,
-and that no label-derived column could be used as a feature (notebook 02, §4). All checks passed.
+and that no label-derived column could be used as a feature. All checks passed.

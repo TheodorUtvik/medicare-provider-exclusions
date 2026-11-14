@@ -1,19 +1,19 @@
 \begin{table}
-\caption{Robustness of the Random Forest to the Label Definition, Validation Years 2018--2020}
+\caption{Robustness of the Forest and the Logistic Regression to the Label Definition, Validation Years 2018--2020}
 \label{tab:robustness}
 \begin{adjustbox}{max width=\linewidth}
-\begin{tabular}{lrrr}
+\begin{tabular}{lrrrrr}
 \toprule
- & Positives per year & PR-AUC lift & Recall top 5\%, \% \\
-Label variant &  &  &  \\
+ & Positives per year & Forest PR-AUC lift & Forest recall top 5\%, \% & LR PR-AUC lift & LR recall top 5\%, \% \\
+Label variant &  &  &  &  &  \\
 \midrule
-main & 122.3 & 18.0 & 49.1 \\
-all reasons & 248.3 & 21.3 & 47.0 \\
-window 2 years & 61.0 & 25.8 & 49.4 \\
-window 5 years & 301.0 & 11.6 & 43.3 \\
-drop late-excluded & 122.3 & 16.7 & 50.7 \\
+main & 122.3 & 18.0 & 49.1 & 13.4 & 48.3 \\
+all reasons & 248.3 & 21.3 & 47.0 & 12.2 & 42.2 \\
+window 2 years & 61.0 & 25.8 & 49.4 & 20.9 & 55.7 \\
+window 5 years & 301.0 & 11.6 & 43.3 & 8.8 & 39.8 \\
+drop late-excluded & 122.3 & 16.7 & 50.7 & 13.4 & 48.3 \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\floatnote{Mean over the three validation years.}
+\floatnote{Mean over the three validation years (LR: logistic regression).}
 \end{table}

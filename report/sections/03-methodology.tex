@@ -72,7 +72,7 @@ recall in the top 5\%. That would have chosen the same penalty for the logistic 
 forest, whose two feature shares tied. For gradient boosting only the ten best settings by \gls{prauc} lift were saved, so this
 was not checked. Boosting had by far the largest grid (80 settings against 6 for each of the others), and its learning rate, leaf
 count, minimum leaf size and number of trees all lie at an edge of the grid. Runs with more trees and a smaller learning rate
-did not improve on it (notebook 04b: the \gls{prauc} lift was never higher and recall in the top 5\% at most a point higher), but larger
+did not improve on it (the \gls{prauc} lift was never higher and recall in the top 5\% at most a point higher), but larger
 trees were not tried. The forest's grid ran without the specialty indicators, which were added to the chosen setting afterwards.
 
 \input{tables/tuning_grids}

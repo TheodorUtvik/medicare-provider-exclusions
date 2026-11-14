@@ -60,7 +60,7 @@ be told apart from the chosen setting; for the number of trees this is expected,
 \input{tables/forest_sensitivity}
 
 \subsection{Robustness to the label definition}
-The fraud label could have been defined differently (Section~\ref{sec:data}). The frozen forest's settings were retrained and scored on the
+The fraud label could have been defined differently (Section~\ref{sec:data}). The frozen settings of the forest and of the logistic regression were retrained and scored on the
 validation years under four other definitions (Table~\ref{tab:robustness}): any exclusion reason instead of fraud types
 only, a window of 2 or 5 years instead of 3, and training without providers who were excluded for fraud only after % Can you expand the explanations of the four defintions to me in chat
 their window (negatives that are known to be wrong). Top-5\% recall stayed close to the main label's
@@ -68,7 +68,11 @@ their window (negatives that are known to be wrong). Top-5\% recall stayed close
 2-year window and \robustDropLateRecallFive{} without the late-excluded providers. Only the 5-year window was lower
 (\robustWindowFiveRecallFive), and it is not a like-for-like comparison: a longer window needs a longer gap between
 training and validation years, which leaves one to three training years, and the earliest of them has no year-over-year
-features. The forest's recall in the top 5\% therefore did not hinge on the exact label definition.
+features. The forest's recall in the top 5\% therefore did not hinge on the exact label definition. The logistic regression's moved more (its
+main-label recall was \robustMainRecallFiveLogreg): \robustAllReasonsRecallFiveLogreg{} with any exclusion reason,
+\robustWindowTwoRecallFiveLogreg{} with a 2-year window, \robustDropLateRecallFiveLogreg{} without the late-excluded providers and
+\robustWindowFiveRecallFiveLogreg{} with a 5-year window. A different label also changes how many providers are positive, so recall is
+not strictly comparable between rows, but the logistic regression's fall with any exclusion reason is larger than the forest's.
 
 \input{tables/robustness}
 
