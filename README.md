@@ -40,6 +40,7 @@ Open notebooks with the **Python 3.12 (predictive-modelling)** kernel.
 | `06_interpretation.ipynb` | Reads the frozen models: permutation importance by feature group, recall by provider group (specialty, state, rural/urban, individual/organisation, low-income share) and robustness checks. |
 | `07b_clustered_bootstrap.ipynb` | Paired intervals with one bootstrap weight per provider (shared by its rows in every year) next to the row-level ones, validation and test years. Changes no model or reported result. |
 | `07c_first_year_flag.ipynb` | Validation years scored again with a separate column for the first panel year (2013), so the missing-value flag means only new or returning providers. |
+| `07e_exclusion_funnel.ipynb` | Counts from the 84,001 LEIE rows down to the 712 positive providers (NPI, fraud reason, exclusion window, Part B billing). No models. |
 | `07d_drop_late_rows.ipynb` | How many training rows the late-excluded label variant removes, and how many of them were in the 10% sample of negatives. |
 | `07_bootstrap_check.ipynb` | Are 500 and 1,000 bootstrap replicates enough? A pool of 5,000 replicates per test year with the original seeds, simulation noise of the interval ends by replicate count, and a decision rule fixed in advance. Changes no model or reported result. |
 | `tests/` | Unit tests for the metrics, the bootstrap, the features (no cross-year leakage) and the validation folds: `.venv/bin/python -m pytest -q tests` |

@@ -161,7 +161,9 @@ The importances varied by several points between repeats, so only the order of t
 
 \subsection{Where the model fails, and fairness}
 The lists of the forest and of the logistic regression for the test years were split by specialty, state, rural or urban location (\gls{ruca} codes),
-individual or organisation, and the share of low-income (dual-eligible) patients (Table~\ref{tab:slices}). Two
+individual or organisation, and the share of low-income (dual-eligible) patients (Table~\ref{tab:slices}). Positives are counted as provider-years: a provider whose
+later exclusion makes its rows in both test years positive counts twice, so the \nPositiveProviderYearsTest{} positives of the two test years
+belong to \nPositiveProvidersTest{} providers, and the same holds for the other tables of the test years. Two
 questions were asked of each group: is it on the list in proportion to its share of the later-excluded providers, and
 what share of its own positives does the list catch? Pooled over both years' providers (not the mean of the two years'
 recalls in Table~\ref{tab:lockbox}), the overall recall was \sliceRecallPooledForest{} for the forest and
@@ -184,7 +186,7 @@ chiropractors were under-flagged, with a recall of
 \sliceChiroRecall{} of \sliceChiroPositives{} positives for the forest and \sliceChiroRecallLogreg{} for the logistic regression. Recall ranged from \sliceStateRecallMin{} to \sliceStateRecallMax{} among the ten states with the most positives. Every group
 here has few positives: a recall based on the \slicePosRural{} rural positives has a standard error of about
 \sliceRuralSe{} points, so differences of ten or twenty points can arise by chance.
-The rural gap is therefore a reason to check again on new years, not a finding. The two models, tied on recall, also differ in
+The rural gap is therefore a reason to check again on new years, not a finding, and all the group comparisons here are exploratory. The two models, tied on recall, also differ in
 which groups they miss (the rural gap is absent for the logistic regression, and the chiropractic gap is larger), so gaps of this
 size are not a fixed property of the list.
 \input{tables/fairness_slices}
@@ -198,7 +200,7 @@ providers excluded after one year, \lagRecallTwoForest{} of the \lagPosTwo{} exc
 \lagRecallThreeForest{} of the \lagPosThree{} excluded after three years; the logistic regression caught
 \lagRecallOneLogreg{}, \lagRecallTwoLogreg{} and \lagRecallThreeLogreg{}. The binomial standard errors are
 \lagSeMin--\lagSeMax{} points, so the recall did not differ clearly between the lags, and \lagShareCaughtLate{} of the
-providers the forest caught were excluded two or three years after the billing year. The list is therefore not limited
+providers the forest caught (against \lagSharePositivesLate{} of all positives) were excluded two or three years after the billing year. The list is therefore not limited
 to exclusions that followed almost at once. It cannot, however, separate an early warning from the effect of an
 investigation that began long before the exclusion (Section~\ref{sec:reflection}).
 \input{tables/lag_recall}
@@ -206,7 +208,7 @@ investigation that began long before the exclusion (Section~\ref{sec:reflection}
 A second timing limit is when the data arrive. \gls{cms} publishes a billing year about sixteen months after it ends \citep{cms_partb}: the 2023
 data appeared in April 2025. A list built from billing year $t$ could therefore be used only from about the
 spring of $t+2$, when the exclusions one year after the billing year have already happened. Those were \lagPosOne{} of the
-test years' positives. The other \lagSharePositivesLate{} were excluded two or three years after the billing year, and the
+test years' positives. The other \lagSharePositivesLate{} of the positives were excluded two or three years after the billing year, and the
 forest caught \lagRecallLateForest{} of them and the logistic regression \lagRecallLateLogreg{}, about as much as over all positives
 (Section~\ref{sec:results}). The list's recall therefore does not rest on exclusions that would already be past when the
 data arrive. Some of the two-year exclusions also fall before that date, which this split does not remove.

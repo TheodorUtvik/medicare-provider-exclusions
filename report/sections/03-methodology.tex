@@ -73,7 +73,8 @@ forest, whose two feature shares tied. For gradient boosting only the ten best s
 was not checked. Boosting had by far the largest grid (80 settings against 6 for each of the others), and its learning rate, leaf
 count, minimum leaf size and number of trees all lie at an edge of the grid. Runs with more trees and a smaller learning rate
 did not improve on it (the \gls{prauc} lift was never higher and recall in the top 5\% at most a point higher), but larger
-trees were not tried. The forest's grid ran without the specialty indicators, which were added to the chosen setting afterwards.
+trees were not tried. The forest's grid ran without the specialty indicators, which were added to the chosen setting afterwards. The one-at-a-time changes of Table~\ref{tab:forest-sensitivity}, including the share of features per
+split and the leaf size, were all run with the specialty indicators in, and none replaced the chosen setting.
 
 \input{tables/tuning_grids}
 
@@ -148,7 +149,7 @@ recomputed on the same weights, which is what \emph{paired} means, and this was 
 year. In each replicate the metric was averaged over the years, and the 95\% confidence interval is the range between the
 2.5th and 97.5th percentiles of these replicate means. The models were not refitted in each replicate, so the interval shows how much the metric
 would move with a different sample of providers and fraud cases, not how much it would move with a different training
-run. Because the methods share each replicate, the confidence interval of a \emph{difference} between two methods
+run. The seed rows of Table~\ref{tab:forest-sensitivity} show how far a different training run moves the forest's recall. Because the methods share each replicate, the confidence interval of a \emph{difference} between two methods
 removes the variation they have in common, and a difference was called clear only if its interval excluded zero. The
 years were resampled independently although many providers appear in several of them: \clusterBootShareProvMultiYearTest{} of the
 test years' providers billed in both years, and \clusterBootSharePosMultiYearTest{} of the later-excluded providers were positive in

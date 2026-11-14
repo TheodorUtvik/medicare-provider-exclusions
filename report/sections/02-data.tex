@@ -33,7 +33,11 @@ Only \leieNpiSharePct\% of all exclusions and \leieFraudNpiSharePct\% of the fra
 the excluded are not billing practitioners: the largest groups among the fraud-related exclusions include company
 employees, business owners and unaffiliated individuals. Only a small share of the exclusions could
 therefore be linked to a billing record. Name matching could link more, but risks attaching a fraud label to the wrong
-person; the project used \gls{npi} matches only.
+person; the project used \gls{npi} matches only. In numbers: of the \nLeieRows{} exclusions, \funnelNpiRows{} carry an \gls{npi};
+\funnelFraudRows{} have a fraud-related reason, \funnelFraudNpiRows{} of them with an \gls{npi}, which belong to \funnelFraudNpis{} providers.
+For \funnelInWindowNpis{} of these the first fraud exclusion falls in 2014--2025, the years the label can see, and
+\funnelBilledNpis{} of them billed Part B in 2013--2022. Of those, \funnelNeverPositive{} never became positive, almost all
+(\funnelStoppedEarly) because they had stopped billing four or more years before the exclusion, and \nPositiveProviders{} did.
 
 The label (Section~\ref{sec:problem}) used the seven exclusion reasons that concern fraud, false claims, kickbacks and
 unnecessary services (Social Security Act §1128(a)(1), (a)(3), (b)(1), (b)(6), (b)(7), (b)(16) and §1128A). Other
@@ -109,11 +113,12 @@ gradient boosting takes missing values as they are. The flag keeps the fact that
 carry information (a provider with no previous year is new or returning), and the median is not pulled by extreme
 values. The flag is also 1 for every row of 2013, so it stands for two things in training: the first panel year, and a
 new or returning provider. The first year makes up \shareFirstYearTrainMin--\shareFirstYearTrainMax{} of the training
-rows, depending on the fold. Its share of positives (\posRateFirstYear) is close to that of 2014--2017
+rows, depending on the fold (five folds, Section~\ref{sec:method}). Its share of positives (\posRateFirstYear) is close to that of 2014--2017
 (\posRateLaterYears), so it does not shift the base rate. To see whether the two meanings behave alike, the validation years were scored again
 with a separate column for the first panel year, so that the flag meant only a new or returning provider. The logistic
 regression's recall in the top 5\% did not change in any fold, and the forest's changed by \firstYearFlagDiffFiveForest{} points
-[\firstYearFlagDiffFiveForestLo, \firstYearFlagDiffFiveForestHi], within the spread that other random seeds give (Table~\ref{tab:forest-sensitivity}).
+[\firstYearFlagDiffFiveForestLo, \firstYearFlagDiffFiveForestHi], within the spread that other random seeds give (Table~\ref{tab:forest-sensitivity}). Training from 2014 instead was not tried,
+because it would leave the 2018 validation fold with two training years.
 
 Providers already excluded in or before the billing year (\nAlreadyExcludedDropped{} provider-years) were removed: they were already caught, and keeping them would have leaked the answer.
 A leakage audit in the code checked that no provider was billed after their exclusion, that every billing year had a
