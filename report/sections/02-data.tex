@@ -18,9 +18,13 @@ healthcare provider has.
   is complete (the version of the exclusion list used here ends in September 2026). Three years is therefore the longest
   window that leaves 2021 and 2022 with complete labels as test years. A shorter window would give fewer positives, and
   a two-year window is tested in Section~\ref{sec:results}. The files cover traditional (fee-for-service) Medicare
-  Part B only. Providers with ten or fewer Medicare patients are not published (privacy suppression), so they cannot
+  Part B only: the claims of physicians and other practitioners, not those of Medicare Advantage plans. Part B was used because it is the file that
+  records, for each provider and year, what that provider billed for its own services, under the same \gls{npi} as in the exclusion list. The
+  other public \gls{cms} files were not used. Hospital and other institutional (Part A) data are published per facility, not per individual provider, so
+  they cannot be joined to the exclusion list on an \gls{npi}. Part D covers prescribing only, which is narrower than what a provider bills, and
+  adding it was a stretch goal that was not reached (Section~\ref{sec:reflection} names prescribing as a next step). Providers with ten or fewer Medicare patients are not published (privacy suppression), so they cannot
   be scored.
-  \item[Exclusions (labels).] The \gls{oig}'s \gls{leie} \citep{oig_leie}: %Is it relevant to say here that it maps the excluded providers using the PID, or would it be redudant if we talk about it in "linking and the label"
+  \item[Exclusions (labels).] The \gls{oig}'s \gls{leie} \citep{oig_leie}:
   \nLeieRows{} exclusions in force, each with a legal reason code and the date it took effect. The list holds only
   current exclusions: a provider who has since been reinstated is no longer on it.
 \end{description}

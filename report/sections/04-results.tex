@@ -43,7 +43,7 @@ forest with other seeds gave \forestSeedRecallFiveMin--\forestSeedRecallFiveMax{
 \forestSeedPrAucMin--\forestSeedPrAucMax. The comparison below therefore leads with recall.
 
 \subsection{Model choice and sensitivity}
-The three families could not be separated statistically, so the choice rested on point estimates and robustness. The %could not or could barely?
+The three families could not be separated statistically, so the choice rested on point estimates and robustness. The
 random forest was the model named before the test years were opened, though none of its leads was statistically clear: it had the highest recall in the top 5\% and top 1\%, a higher
 \gls{prauc} lift than the logistic regression, and boosting's \gls{prauc} lead was not robust. The logistic regression was kept as a
 simple benchmark. The tables and figures of the test years label the forest ``headline''; that means only that it was
@@ -62,7 +62,7 @@ be told apart from the chosen setting; for the number of trees this is expected,
 \subsection{Robustness to the label definition}
 The fraud label could have been defined differently (Section~\ref{sec:data}). The frozen settings of the forest and of the logistic regression were retrained and scored on the
 validation years under four other definitions (Table~\ref{tab:robustness}): any exclusion reason instead of fraud types
-only, a window of 2 or 5 years instead of 3, and training without providers who were excluded for fraud only after % Can you expand the explanations of the four defintions to me in chat
+only, a window of 2 or 5 years instead of 3, and training without providers who were excluded for fraud only after
 their window (negatives that are known to be wrong). Top-5\% recall stayed close to the main label's
 \robustMainRecallFive: \robustAllReasonsRecallFive{} with any exclusion reason, \robustWindowTwoRecallFive{} with a
 2-year window and \robustDropLateRecallFive{} without the late-excluded providers. Only the 5-year window was lower
@@ -171,8 +171,8 @@ recalls in Table~\ref{tab:lockbox}), the overall recall was \sliceRecallPooledFo
 regression's where they differ.
 
 For rural and urban providers, individuals and organisations, and the five equal-sized groups ordered by share of low-income patients (fifths), each group's share
-of the list was close to its share of the positives. The fifth with the most low-income patients, among the providers whose share is known, held
-\sliceDualHighProviders{} of all providers but \sliceDualHighPositives{} of the positives and \sliceDualHighList{} of %is the text about fifth most low income, intul in line with its positives relevant for the subsection?
+of the list was close to its share of the positives. The highest fifth, the 20\% of providers with the most low-income patients among those whose share is known, held
+\sliceDualHighProviders{} of all providers but \sliceDualHighPositives{} of the positives and \sliceDualHighList{} of
 the list: it was flagged often, but in line with its positives. Recall differed more. The forest's list caught
 \sliceRecallRural{} of the \slicePosRural{} rural positives against \sliceRecallUrban{} of the urban ones, and
 \sliceDualLowRecall{} of the \sliceDualLowPositives{} positives in the fifth with the fewest low-income patients
@@ -206,7 +206,7 @@ investigation that began long before the exclusion (Section~\ref{sec:reflection}
 \input{tables/lag_recall}
 
 A second timing limit is when the data arrive. \gls{cms} publishes a billing year about sixteen months after it ends \citep{cms_partb}: the 2023
-data appeared in April 2025. A list built from billing year $t$ could therefore be used only from about the
+data appeared in the spring of 2025. A list built from billing year $t$ could therefore be used only from about the
 spring of $t+2$, when the exclusions one year after the billing year have already happened. Those were \lagPosOne{} of the
 test years' positives. The other \lagSharePositivesLate{} of the positives were excluded two or three years after the billing year, and the
 forest caught \lagRecallLateForest{} of them and the logistic regression \lagRecallLateLogreg{}, about as much as over all positives

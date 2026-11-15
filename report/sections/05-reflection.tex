@@ -16,7 +16,6 @@ positive--unlabelled problem \citep{bekker_davis_2020}. Of the providers exclude
 had stopped billing four or more years before their exclusion (the data do not say why), so with a three-year window they never become positive. The consequence for evaluation is that every metric is measured against \emph{detected} fraud; a model
 that finds undetected fraud is counted as wrong (its hit is scored as a false positive). The reported recall is therefore a statement about finding providers the
 \gls{oig} will act on, which is also the use case.
-%SHOULD i reference notebooks? Ask VEGARD
 
 \paragraph{Coverage.}
 Only \leieNpiSharePct\% of the exclusions carry an \gls{npi}, and exclusions were matched to billing on the \gls{npi}
@@ -29,7 +28,7 @@ number of positives stayed between \nPositivesPerYearMin{} and \nPositivesPerYea
 would only raise the early rates. \gls{cms} suppresses providers
 with ten or fewer Medicare patients \citep{cms_partb}, so they cannot be scored, and the data cover traditional Medicare
 Part B only. An audit built on this list would need another route for everything outside it, such as small providers and
-billing under Medicare Advantage. % should we explain why our use case is only for medicare B or is it stated earlier in the report?
+billing under Medicare Advantage.
 
 \paragraph{Drift across years.}
 The rolling-origin design and the test years test the model the way it would be used, on later years. The validation
