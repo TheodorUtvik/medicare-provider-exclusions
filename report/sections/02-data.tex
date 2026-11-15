@@ -97,7 +97,8 @@ the panel was built: they are personal data and say nothing about how a provider
 In all, the models use \nModelFeatures{} features (the continuous features and their peer percentiles, the
 year-over-year changes and the organisation flag), one indicator per specialty (\nSpecialtiesTrainMin--\nSpecialtiesTrainMax{}
 specialties, depending on the training years) and three missing-value flags, one for each year-over-year change. The three
-are missing together, when the provider did not bill in the year before, so they carry the same information.
+are missing together, when the provider did not bill in the year before, so they carry the same information. In the logistic regression the penalty splits their weight evenly between the three, and in the forest
+it makes that information more likely to be offered at a split. A single flag would be cleaner, but the models were frozen with three.
 
 The patients' racial identity and the chronic-condition columns were not used. The counts by racial group are missing for
 \raceMissingMin--\raceMissingMax{} of the provider-years, depending on the group, and would raise fairness concerns as a

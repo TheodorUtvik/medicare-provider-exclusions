@@ -65,7 +65,7 @@ include 2020, the first year of the COVID-19 pandemic, so the choices were also 
   so it received neither imputation nor a missing-value flag.
 \end{description}
 For the logistic regression and the random forest, the imputation medians, the standardisation (logistic regression
-only) and the specialty encoding were fitted on the training rows of each fold only, and a specialty not seen in training received all-zero indicators.
+only) and the specialty encoding were fitted on the training rows of each fold only, and a specialty not seen in training received all-zero indicators. Gradient boosting took the specialty as one categorical column instead of one indicator per specialty.
 Every combination of settings was scored by the mean \gls{prauc} lift over the validation folds, and the best was
 chosen (Table~\ref{tab:tuning}). Section~\ref{sec:results} shows that this metric is unstable, so the saved results were also read by
 recall in the top 5\%. That would have chosen the same penalty for the logistic regression and the same minimum leaf size for the
@@ -73,7 +73,8 @@ forest, whose two feature shares tied. For gradient boosting only the ten best s
 was not checked. Boosting had by far the largest grid (80 settings against 6 for each of the others), and its learning rate, leaf
 count, minimum leaf size and number of trees all lie at an edge of the grid. Runs with more trees and a smaller learning rate
 did not improve on it (the \gls{prauc} lift was never higher and recall in the top 5\% at most a point higher), but larger
-trees were not tried. The forest's grid ran without the specialty indicators, which were added to the chosen setting afterwards. The one-at-a-time changes of Table~\ref{tab:forest-sensitivity}, including the share of features per
+trees were not tried. The forest's grid ran without the specialty indicators, which were added to the chosen setting afterwards. The grid therefore ran on 25 columns, against
+25 plus the \nSpecialtiesTrainMin--\nSpecialtiesTrainMax{} indicators in the final model, so a share of 0.3 of the features meant far fewer columns at each split in the grid than in the final forest. The one-at-a-time changes of Table~\ref{tab:forest-sensitivity}, including the share of features per
 split and the leaf size, were all run with the specialty indicators in, and none replaced the chosen setting.
 
 \input{tables/tuning_grids}
@@ -97,18 +98,19 @@ predicting ``no'' for everyone \citep{he_garcia_2009}. Two standard remedies wer
 positive was kept together with a random 10\% of the negatives, which makes the training set smaller and the classes
 less lopsided. The validation and test years were never subsampled. The second is class weights, which make a mistake
 on a positive count more in the model's loss than a mistake on a negative, and which handle the imbalance that remains.
-The logistic regression and the random forest used them; gradient boosting scored best without them.
+The logistic regression and the random forest used them; gradient boosting scored best without class weights.
 
 Undersampling made fitting about \subsampleSpeedup{} times faster without a measurable loss: a logistic regression (at its default penalty, $C = 1$, before tuning) trained on all
 rows and on the subsample scored nearly the same on the validation years (\gls{prauc} lift \subsamplePrAucAll{} and
 \subsamplePrAucSub{}, recall in the top 5\% \subsampleRecallAll{} and \subsampleRecallSub{}, mean of the three folds). The
 random forest was not fitted on all rows because of the fit time, so it was checked by keeping 5\% or 30\% of the negatives instead of
 10\% (Table~\ref{tab:forest-sensitivity}). Undersampling does shift the predicted probabilities upwards, because the model
-sees far fewer negatives than exist. For a model trained without class weights, a predicted probability $p$ can be
+sees far fewer negatives than exist. For a model trained without class weights (here only gradient boosting), a predicted probability $p$ can be
 mapped back to the full-data scale with $p' = \beta p / (\beta p - p + 1)$, where $\beta = 0.1$ is the share of
 negatives kept \citep{dalpozzolo_2015}. The mapping is strictly increasing in $p$, so it leaves the order of the
-providers unchanged, and with it every ranking metric. It matters only when the scores are read as probabilities, which the audit does not require, so the scores were
-neither mapped back nor calibrated.
+providers unchanged, and with it every ranking metric. The forest and the logistic regression also used class weights, which this formula does not describe.
+It matters only when the scores are read as probabilities, which the audit does not require, so no model's scores were
+mapped back or calibrated, and every metric in this report uses only their order.
 
 \subsection{Metrics}
 Because the use is a ranking for audits, the metrics describe the top of the list. In each year, the providers were

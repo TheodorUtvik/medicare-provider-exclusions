@@ -14,7 +14,7 @@ The model predicts exclusion by the \gls{oig}, not fraud. Fraud that is never de
 after the billing year, counts as a negative, so the negatives contain an unknown number of fraudulent providers: a
 positive--unlabelled problem \citep{bekker_davis_2020}. Of the providers excluded for fraud in 2021--2025 who had billed Part B earlier, about half
 had stopped billing four or more years before their exclusion (the data do not say why), so with a three-year window they never become positive. The consequence for evaluation is that every metric is measured against \emph{detected} fraud; a model
-that finds undetected fraud is counted as wrong (its hit is scored as a false positive). The reported recall is therefore a statement about finding providers the
+that finds undetected fraud is counted as wrong (its hit is scored as a false positive). The reported recall is therefore a  statement about finding providers the %what does it mean the the hit is scored as a FP?
 \gls{oig} will act on, which is also the use case.
 
 \paragraph{Coverage.}
@@ -73,12 +73,18 @@ judgement made after the test years were seen, not a result of the frozen compar
 \paragraph{What the strongest signal means.}
 Providers already excluded in or before the billing year
 were removed, so every row describes a provider who had not yet been excluded, and the prediction concerns an event still
-to come. That does not mean the provider was still unknown to investigators. In the logistic regression a fall in the
+to come. That does not mean the provider was still unknown to investigators. In the logistic regression, for a given number of patients the year before, a fall in the
 number of patients raises the predicted risk, but part of that signal may reflect an investigation already under way
 (suspended payments, closure) rather than an early warning. Among the positive rows from 2014--2020, those where patient
 numbers fell by more than half were followed by exclusion in the very next year in \dropExclNextYearWith{} of cases, against
 \dropExclNextYearWithout{} of the other positive rows, so large falls tend to come closer to the exclusion. These data cannot
-separate the two explanations. Splitting recall by the years from the billing year to the exclusion
+separate the two explanations. The test years point the same way. In \shrinkPayPositives{} of the \nPositiveProviderYearsTest{} positive provider-years (\shrinkPayPositivesShare), the
+provider's total payment fell by more than half in the billing year, and the lists caught these far more often than the others: the forest
+\shrinkPayRecallForest{} against \shrinkPayRestRecallForest{}, the logistic regression \shrinkPayRecallLogreg{} against \shrinkPayRestRecallLogreg{}.
+They make up \shrinkPayCaughtShareForest{} of the forest's catches and \shrinkPayCaughtShareLogreg{} of the logistic regression's. For falls of more than half in the number of
+patients the gap was clear for the logistic regression (\shrinkBenesRecallLogreg{} against \shrinkBenesRestRecallLogreg{}) but not for the forest. Recall among the
+others was still well above the 5\% of a random list, but about half of what the lists catch may be providers whose billing had already collapsed, so the
+list is better read as a way to rank providers for review than as an early warning. Splitting recall by the years from the billing year to the exclusion
 (Section~\ref{sec:lag}) shows that the list is not limited to exclusions that followed almost at once, but it still
 cannot separate an early warning from an investigation that was already under way. Timing is a second limit: \gls{cms} publishes a billing year only about sixteen months after it ends, so a list
 built from year $t$ could be used from about the spring of $t+2$ (Section~\ref{sec:lag}). The flag for a missing change also mixes the first panel year with new or returning

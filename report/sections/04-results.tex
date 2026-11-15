@@ -10,7 +10,8 @@
 On the validation years 2018--2020 the peer-percentile rule, ranking providers by payment per patient against their
 specialty, caught \recallTopFivePctRulePayment{} [\recallTopFivePctRulePaymentLo, \recallTopFivePctRulePaymentHi] of
 the later-excluded providers in the top 5\% of its list, about four times the 5\% a random list would catch. A logistic
-regression on the raw billing features did no better (\recallTopFivePctLogregRaw). Adding each provider's percentile
+regression on the raw billing features did no better (\recallTopFivePctLogregRaw; this and the next two steps are logistic regressions at the default penalty,
+$C = 1$, fitted on all training rows before any tuning, as the mean of the three validation years). Adding each provider's percentile
 among the peers in their specialty raised it to \recallTopFivePctLogregPeer, but the gain over the rule
 (\logregPeerDiffRule{} points [\logregPeerDiffRuleLo, \logregPeerDiffRuleHi]) was within chance, since its interval includes zero. The large
 step was features v1, which split drug payments from medical payments and added the specialty and the change from the
@@ -210,5 +211,8 @@ data appeared in the spring of 2025. A list built from billing year $t$ could th
 spring of $t+2$, when the exclusions one year after the billing year have already happened. Those were \lagPosOne{} of the
 test years' positives. The other \lagSharePositivesLate{} of the positives were excluded two or three years after the billing year, and the
 forest caught \lagRecallLateForest{} of them and the logistic regression \lagRecallLateLogreg{}, about as much as over all positives
-(Section~\ref{sec:results}). The list's recall therefore does not rest on exclusions that would already be past when the
-data arrive. Some of the two-year exclusions also fall before that date, which this split does not remove.
+(Section~\ref{sec:results}; pooled over the two test years, the forest caught \sliceRecallPooledForest{} and the logistic regression
+\sliceRecallPooledLogreg{}. These pooled figures weigh 2021, with more positives, more than the means of Table~\ref{tab:lockbox} do). The list's recall therefore does not rest on exclusions that would already be past when the
+data arrive. Some of the two-year exclusions also fall before that date: only \pubCutLagTwoLate{} of the \pubCutLagTwoTotal{} do not. Counting only the
+\pubCutPositives{} positives excluded on or after 1 May of $t+2$ (\pubCutShare{} of all), the forest caught \pubCutRecallForest{} and the logistic regression
+\pubCutRecallLogreg{}, so the recall that could have been acted on is about the same as over all positives.
