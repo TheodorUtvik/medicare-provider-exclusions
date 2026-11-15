@@ -1,20 +1,23 @@
 % !TEX root = ../main.tex
 % DRAFT written by Claude on 2026-11-02 from the decision log and notebooks 01-05, for Theodor to rewrite.
-% Revised by Claude on 2026-11-09 at Theodor's request so that every statement can be defended. Theodor's comments are kept.
+% Revised by Claude on 2026-11-09 at Theodor's request so that every statement can be defended.
+% Revised by Claude on 2026-11-15 to answer Theodor's margin comments (answers and the commented copy are in the
+% side-session notes, comment-answers-reflection-to-end-2026-11-15.md); the comments were removed once answered.
 \section{Reflection and limitations}
 \label{sec:reflection}
 
 This section first weighs the data and the label (whether a provider was later excluded), then the evaluation and the models, then fairness and use, and
-ends with what I would do next.
+ends with what I would do next and what I learned.
 
 \subsection{The data and the label}
 
 \paragraph{What the label measures.}
 The model predicts exclusion by the \gls{oig}, not fraud. Fraud that is never detected, or detected more than three years
-after the billing year, counts as a negative, so the negatives contain an unknown number of fraudulent providers: a
-positive--unlabelled problem \citep{bekker_davis_2020}. Of the providers excluded for fraud in 2021--2025 who had billed Part B earlier, about half
-had stopped billing four or more years before their exclusion (the data do not say why), so with a three-year window they never become positive. The consequence for evaluation is that every metric is measured against \emph{detected} fraud; a model
-that finds undetected fraud is counted as wrong (its hit is scored as a false positive). The reported recall is therefore a  statement about finding providers the %what does it mean the the hit is scored as a FP?
+after the billing year, counts as a negative, so the negatives contain an unknown number of fraudulent providers. This is a
+positive--unlabelled problem \citep{bekker_davis_2020}: the positives are known, but a negative only means that no exclusion was recorded. Of the providers excluded for fraud in 2021--2025 who had billed Part B earlier, about half
+had stopped billing four or more years before their exclusion (the data do not say why), so with a three-year window they never become positive. The consequence for evaluation is that every metric is measured against \emph{detected} fraud. A provider that
+the model rightly flags but who is never excluded counts as a false positive, so the model gets no credit for finding fraud
+that was never detected. The reported recall is therefore a statement about finding providers the
 \gls{oig} will act on, which is also the use case.
 
 \paragraph{Coverage.}
@@ -25,60 +28,74 @@ only. The exclusion list holds current exclusions \citep{oig_leie}; providers wh
 missing, which undercounts positives in the early years that every training set includes. The rates in Table~\ref{tab:panel-by-year}
 do not show it: positives per 10,000 providers are highest in the early years, because the number of providers grew while the
 number of positives stayed between \nPositivesPerYearMin{} and \nPositivesPerYearMax{} a year, and correcting for reinstatement
-would only raise the early rates. \gls{cms} suppresses providers
-with ten or fewer Medicare patients \citep{cms_partb}, so they cannot be scored, and the data cover traditional Medicare
+would only raise the early rates. \gls{cms} does not publish providers
+with ten or fewer Medicare patients \citep{cms_partb}, so they cannot be scored: a fraudulent provider with few Medicare
+patients is invisible to the list. The data also cover traditional Medicare
 Part B only. An audit built on this list would need another route for everything outside it, such as small providers and
 billing under Medicare Advantage.
 
 \paragraph{Drift across years.}
-The rolling-origin design and the test years test the model the way it would be used, on later years. The validation
+The rolling-origin design and the test years evaluate the model as Section~\ref{sec:problem} assumes it would be used: trained
+on earlier years and applied to a later one. The validation
 years include 2020, the first year of the COVID-19 pandemic, and the forest's recall in the top 5\% was lower that year
 (\forestRecallFiveCovid) than in 2018--2019 (\forestRecallFivePreCovidMin--\forestRecallFivePreCovidMax). The test years 2021--2022
-come after it. The mean of the two years was a few points lower than on the validation years for both models, but by year the forest
+come after it. The mean recall of the two test years was \lockboxDropForest{} percentage points lower than on the validation years for the
+forest and \lockboxDropLogreg{} lower for the logistic regression. By year, the forest
 caught \lockboxFirstForestFive{} in 2021 and \lockboxSecondForestFive{} in 2022, and the logistic regression
 \lockboxFirstLogregFive{} and \lockboxSecondLogregFive{} (Table~\ref{tab:lockbox-years}). With \lockboxSecondPositives{} positives, one
 year's recall has a standard error of about \lockboxYearSe{} points, so two years cannot show whether the forest's lower figure in 2022 is
-drift or chance. Because 2020 was one of the three validation years, the settings were also tuned partly on a disrupted year. The
-small mean loss on the test years suggests this did little harm, but it was not tested separately.
+drift or chance. Because 2020 was one of the three validation years, the settings were also tuned partly on a disrupted year.
+Leaving 2020 out of the tuning was not tried: with only three validation years, the choices would then have rested on two.
+The test-year losses above are within the confidence intervals, which suggests the disrupted year did little harm, but
+this was not tested separately.
 
 \subsection{The evaluation and the models}
 
 \paragraph{Metrics.}
-\gls{prauc} was chosen as the primary metric before any of the tuned models was fitted, and it is reported as a lift over the base rate, so a random list scores 1. With
+\gls{prauc} was chosen as the primary metric before any tuned model was fitted, and it is reported as a lift over the base rate, so a random list scores 1. With
 \nPositivesValMin--\nPositivesValMax{} positives per validation year it proved unstable: \gls{prauc} averages precision over the positives, so one positive placed first in the list
 adds about \onePositiveLiftMin--\onePositiveLiftMax{} to that year's lift (Section~\ref{sec:results}), far more than the gap between the models (\prAucLiftBoostingTuned{} for boosting against \prAucLiftForestTuned{} for the forest). I kept it as the
-primary metric rather than change the metric after seeing the results, but recall at a fixed share of the list moved far
-less and is closer to how an audit works, so the results lead with recall. The instability could have been foreseen from the
+primary metric rather than change the metric after seeing the results. Recall at a fixed share of the list moved far
+less and matches the use assumed in Section~\ref{sec:problem}, where a team reviews a fixed number of providers from the top,
+so the results lead with recall. The instability could have been foreseen from the
 number of positives alone. A future study with so few positives should fix recall at a share of the list as the primary metric
 from the start.
 
 \paragraph{Choosing among tied models.}
-The forest was named before the test years on point estimates, among models that could not be separated statistically
+Before the test years, the forest was chosen over the logistic regression because its point estimate was slightly higher,
+although the 95\% intervals of all their paired differences included zero, so the data could not show either to be better
 (Section~\ref{sec:results}). On the test years the logistic regression was nominally ahead in the top 5\% (forest minus
 logistic regression \lockboxDiffFiveForestLogreg{} points, interval [\lockboxDiffFiveForestLogregLo,
-\lockboxDiffFiveForestLogregHi]), which is what a tie predicts: the choice made no measurable difference to recall. It did make a difference to which providers
+\lockboxDiffFiveForestLogregHi]), which is what a tie predicts: the choice made no measurable difference to recall. It did, however, make a difference to which providers
 are reviewed: only \overlapListShare{} of the forest's top-5\% providers were also on the logistic regression's list.
 The forest also lost more recall from the validation to the test years (\lockboxDropForest{} points against
 \lockboxDropLogreg{}). That is consistent with selection: picking the highest of several noisy estimates favours the model
 whose estimate happened to be high, so the winner's validation score is optimistic \citep{cawley_talbot_2010}. The forest's recall also fell between the two test years while the logistic regression's did not (Table~\ref{tab:lockbox-years}).
 With one comparison, and one year's worth of positives, this cannot be
-told apart from noise. The tie should have been broken by a rule fixed in advance, for example preferring the simpler model
-whenever the paired difference includes zero, in the spirit of the one-standard-error rule \citep[sec.~6.1.3]{islp}. On the
-validation years all three paired differences between the forest and the logistic regression included zero, so by that
-rule the logistic regression would have been the model named before the test years, with recall that cannot be told apart from the forest's. It is faster to fit, its recall was steadier from one test year to the next, and its
-coefficients can be read directly as changes in the log odds \citep[sec.~4.3.1]{islp}. One thing counts against it: its recall
-changed more than the forest's when the label was defined differently (Table~\ref{tab:robustness}). The recommendation is a
-judgement made after the test years were seen, not a result of the frozen comparison.
+told apart from noise.
+
+No rule for a tie had been fixed in advance, so the higher point estimate decided. A better rule, fixed before any results,
+would prefer the simpler model whenever the interval of the paired difference includes zero, in the spirit of the
+one-standard-error rule \citep[sec.~6.1.3]{islp}. On the validation years the forest minus the logistic regression
+included zero for all three measures (recall in the top 5\% and in the top 1\%, and \gls{prauc} lift), so by that rule the
+logistic regression would have been chosen. It is also faster to fit, its recall was steadier from one test year to the next, and each of
+its coefficients shows how one feature moves the predicted risk: when the feature rises by one unit (one standard
+deviation, since the features were standardised), the log odds of exclusion rise by its coefficient, with the other
+features held fixed \citep[sec.~4.3.1]{islp}. One thing counts
+against it: its recall changed more than the forest's when the label was defined differently (Table~\ref{tab:robustness}).
+The test years were meant only to measure the model chosen on the validation years, so recommending the logistic
+regression now is a judgement made after the test years were seen, not a result of the frozen comparison.
 
 \paragraph{What the strongest signal means.}
 Providers already excluded in or before the billing year
-were removed, so every row describes a provider who had not yet been excluded, and the prediction concerns an event still
-to come. That does not mean the provider was still unknown to investigators. In the logistic regression, for a given number of patients the year before, a fall in the
-number of patients raises the predicted risk, but part of that signal may reflect an investigation already under way
-(suspended payments, closure) rather than an early warning. Among the positive rows from 2014--2020, those where patient
-numbers fell by more than half were followed by exclusion in the very next year in \dropExclNextYearWith{} of cases, against
-\dropExclNextYearWithout{} of the other positive rows, so large falls tend to come closer to the exclusion. These data cannot
-separate the two explanations. The test years point the same way. In \shrinkPayPositives{} of the \nPositiveProviderYearsTest{} positive provider-years (\shrinkPayPositivesShare), the
+were removed (Section~\ref{sec:data}), so every row describes a provider who had not yet been excluded, and the prediction concerns an event still
+to come. That does not mean the provider was still unknown to investigators. In the logistic regression, for a given number
+of patients the year before, a fall in the number of patients raises the predicted risk (Section~\ref{sec:results}). There
+are two explanations, and these data cannot separate them. The fall may be an early warning, part of the pattern that
+precedes fraud being detected, or it may be a consequence of an investigation already under way, such as suspended
+payments or a practice closing. Large falls tend to come close to the exclusion: among the positive rows from 2014--2020
+in which the provider's number of patients had fallen by more than half, the exclusion came in the very next year in
+\dropExclNextYearWith{} of cases, against \dropExclNextYearWithout{} for the other positive rows. The test years point the same way. In \shrinkPayPositives{} of the \nPositiveProviderYearsTest{} positive provider-years (\shrinkPayPositivesShare), the
 provider's total payment fell by more than half in the billing year, and the lists caught these far more often than the others: the forest
 \shrinkPayRecallForest{} against \shrinkPayRestRecallForest{}, the logistic regression \shrinkPayRecallLogreg{} against \shrinkPayRestRecallLogreg{}.
 They make up \shrinkPayCaughtShareForest{} of the forest's catches and \shrinkPayCaughtShareLogreg{} of the logistic regression's. For falls of more than half in the number of
@@ -87,37 +104,42 @@ others was still well above the 5\% of a random list, but about half of what the
 list is better read as a way to rank providers for review than as an early warning. Splitting recall by the years from the billing year to the exclusion
 (Section~\ref{sec:lag}) shows that the list is not limited to exclusions that followed almost at once, but it still
 cannot separate an early warning from an investigation that was already under way. Timing is a second limit: \gls{cms} publishes a billing year only about sixteen months after it ends, so a list
-built from year $t$ could be used from about the spring of $t+2$ (Section~\ref{sec:lag}). The flag for a missing change also mixes the first panel year with new or returning
-providers (Section~\ref{sec:data}); giving the first panel year its own column changed neither model's recall beyond the spread of random seeds
-(Section~\ref{sec:data}), so the ranking does not depend on how the flag is coded.
+built from year $t$ could be used from about the spring of $t+2$ (Section~\ref{sec:lag}). A third point concerns how a
+missing change is coded. The year-over-year features need the previous year, so for providers with no row that year they
+were filled in and marked with a missing-value flag. Because the panel starts in 2013, the flag is 1 for every 2013 row as
+well as for new or returning providers, so it mixes two meanings (Section~\ref{sec:data}). Giving the first panel year its own column, to
+separate the two, changed neither model's recall beyond the spread of random seeds, so the ranking does not depend on how the flag is coded.
 
 \paragraph{Interpretability.}
 Permutation importance shows what the models rely on, not what causes fraud, and not why a given provider is on the list.
-The strongest signal, the change from the previous year (Section~\ref{sec:results}), may partly be a consequence of an
-investigation rather than a warning of fraud, as discussed above. Shuffling related features as groups
-answers the problem of shared credit only between groups: within a group, the importance cannot be split. An audit team
-would also want a reason for each flagged provider. The logistic regression's coefficients give one global reading for
-all providers. Per-provider explanations for the forest, such as SHAP values \citep{lundberg_lee_2017}, were not computed,
-and they would be needed before the list is used in practice. That is one more argument for the simpler model when the two
-tie.
+The feature group with the largest permutation importance, the change from the previous year (Section~\ref{sec:results}), may partly be a consequence of an
+investigation rather than a warning of fraud, as discussed above. Related features were shuffled together as groups, so that
+they would not share credit. This shows how much each group matters, but not how the importance divides among the
+features inside a group, for example between the change in patients and the change in payment. An audit team
+would also want a reason for each flagged provider. The logistic regression's coefficients give one reading that holds for
+all providers. For the forest, per-provider explanations, which show how much each feature moved one provider's score
+(for example SHAP values, \citealp{lundberg_lee_2017}), were not computed: they need an extra library and are slow on a
+million rows. They would be needed before the forest's list is used in practice, which is one more argument for the
+simpler model when the two tie.
 
 \subsection{Fairness and use}
 
 \paragraph{Fairness.}
-The share of low-income (dual-eligible) patients was tested as a feature and left out: it did not improve recall in the
+The share of low-income (dual-eligible, that is, also covered by Medicaid) patients was tested as a feature and left out: it did not improve recall in the
 top 5\% (\dualRecallWith{} with it, \dualRecallWithout{} without) but raised the share of the list drawn from the 20\% of
 providers with the most low-income patients from \dualListWithout{} to \dualListWith. That test, like the check of
 undersampling in Section~\ref{sec:method}, used the untuned logistic regression and was not repeated on the tuned
-models, for which the result could differ. Even without the feature, the group of providers
-with the most low-income patients, \sliceDualHighProviders{} of all providers in the test years, made up \sliceDualHighList{} of
+models, for which the result could differ. Even without the feature, the providers with the most low-income patients
+are over-represented on the list. In the test years, the fifth of providers with the highest share of low-income patients,
+counted among those whose share is known, made up \sliceDualHighProviders{} of all providers but \sliceDualHighList{} of
 the forest's list and \sliceDualHighPositives{} of the later-excluded providers (Section~\ref{sec:results}). Whether that reflects more
 fraud or more enforcement attention cannot be told from these data: the model is trained on past exclusions, so it learns
 where enforcement has looked as well as where fraud occurred. The errors are also uneven. In the test years the forest's list
 caught a smaller share of the later-excluded providers in rural areas (\sliceRecallRural{} against \sliceRecallUrban{} in urban
 areas) and among providers with few low-income patients. The logistic regression's list showed no rural gap
 (\sliceRecallRuralLogreg{} against \sliceRecallUrbanLogreg{}) but a similar gap by low-income share (\sliceDualLowRecallLogreg{} against
-\sliceDualHighRecallLogreg{}). Two models that tie on recall therefore disagree on which groups they miss, so a gap of this size should
-not be read as a property of the list itself. An audit team using the list should know where it is weaker, and
+\sliceDualHighRecallLogreg{}). Two models that tie on recall therefore miss different groups, so a gap of this size may
+depend on the model chosen rather than on the data. An audit team using the list should know where it is weaker, and
 the gaps should be checked again on new years, since each group has few positives. The comparisons are descriptive: a
 group differs from the others in several ways at once (specialty mix, size, billing pattern, how closely it has been
 audited), so a gap in recall cannot be traced to one cause with these data, and splitting the \slicePosRural{} rural
@@ -143,15 +165,18 @@ shows only counts and rates for groups of providers.
 \subsection{Next steps and what I learned}
 
 \paragraph{What I would do next.}
-Three very different model families reached statistically indistinguishable results, which suggests that, within the precision of
+Three very different model families (a linear model, bagged trees and boosted trees) reached results that could not be
+told apart statistically, which suggests that, within the precision of
 these estimates, the limit lies more in the data and the label than in the algorithm. For the same reason a small neural network was not added: it would most
 likely have tied as well. It could also only have been compared on the validation years, because the test years had
 already been opened. The most promising next steps therefore add information rather than models.
 Prescribing data (Medicare Part D) for the same providers would show behaviour that Part B billing does not cover.
-Careful name matching could recover exclusions without an \gls{npi}, which would widen the label beyond linked providers
+Matching exclusions to billing by name, allowing for spelling differences (fuzzy matching, for example by edit distance),
+together with state and specialty, could recover exclusions without an \gls{npi}. That would widen the label beyond linked providers
 and give the models more positives to learn from. Several years of each provider's history as features would let the
-models see trends, where they now see only the change from one year to the next. On the modelling side, positive--unlabelled learning addresses the label noise directly. An unsupervised anomaly
-detector could rank unusual billing without using past exclusions for training, although its list would still have to be
+models see trends, where they now see only the change from one year to the next. On the modelling side, positive--unlabelled
+learning, which treats the negatives as unlabelled rather than as certain, addresses the label noise directly. An unsupervised anomaly
+detector, such as an isolation forest, could rank unusual billing without using past exclusions for training, although its list would still have to be
 evaluated against them.
 
 \paragraph{What I learned.}
@@ -162,16 +187,19 @@ label is an exclusion, not fraud, so every recall figure is about fraud that was
 years to exclusion could not separate an early warning from an investigation already under way. Better inputs (peer-relative
 and split payments, and the change from the previous year) raised the logistic regression's recall in the top 5\% on the
 validation years from \recallTopFivePctLogregRaw{} to \recallTopFivePctVoneBest{}, while three model families ended up tied. The
-strongest of those inputs, the change from the previous year, is also the one I trust least as an early warning.
+strongest of those inputs, the change from the previous year, is also the one I trust least as an early warning, because
+a sharp fall in billing may follow an investigation rather than precede it.
 
 I also learned that a choice left open gets made later, with the results in view. Fixing the validation design and freezing
 the models before the test years were scored kept my choices out of the test result. But I chose \gls{prauc} lift without
-asking what a single positive does to it when a year has so few, I broke the tie between the forest and the logistic
-regression on point estimates, and I first reported the two test years as one mean, which hid that the forest fell from
-\lockboxFirstForestFive{} to \lockboxSecondForestFive{} in the second year. A tie rule fixed in advance would have pointed to the
+considering what a single positive does to it when a year has so few. I chose the forest over the logistic regression on
+point estimates although the two were tied. And in the first draft I reported only the mean of the two test years, which hid that the forest fell from
+\lockboxFirstForestFive{} to \lockboxSecondForestFive{} in the second year; the report now gives each year (Table~\ref{tab:lockbox-years}). A tie rule fixed in advance would have pointed to the
 logistic regression, the model I now recommend, and a result for each year would have shown the fall at once.
 
 Finally, results from AI-written code and outside reviews both needed checking. The number of bootstrap replicates the AI
-first set failed when tested, and reviews of the draft found things I had not asked about: two checks run on an untuned
-model, the missing result for each test year, and when the billing data would actually reach an auditor. Asking what each
-number was computed with, on which data, and by when it could be known is the habit I take from this.
+first set did not pass when it was tested and was raised (Section~\ref{sec:method}). Reviews of the draft found things I had
+not considered: two checks had been run on the untuned logistic regression rather than the tuned one, the result for
+each test year was missing, and I had not asked when the billing data would actually reach an auditor. The habit I take
+from this is to ask, of every number, which model and settings produced it, on which data, and whether it could have
+been known at the time the list would be used.

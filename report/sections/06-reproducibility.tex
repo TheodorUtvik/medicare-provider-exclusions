@@ -5,9 +5,11 @@
 
 This section describes the workflow in enough detail to repeat the analysis from the public source files. Notebooks 01--07 run in order: notebook 01 explores the
 sources, 02 builds the panel, 03--04c compare features and models on the validation years, 05 scores the test years, 06
-interprets the frozen models and 07 tests the number of bootstrap replicates. Four checks added after reviews of the
+interprets the frozen models and 07 tests the number of bootstrap replicates. Five checks added after reviews of the
 draft follow as 07b (a bootstrap clustered by provider), 07c (a separate column for the first panel year), 07d (the rows
-removed by the late-excluded variant of the label) and 07e (the count of exclusions from the list down to the positive providers). Shared code sits in one Python package
+removed by the late-excluded variant of the label), 07e (the count of exclusions from the list down to the positive
+providers) and 07f (recall for providers whose billing fell by more than half, and for exclusions that came after the
+billing data could be used). Shared code sits in one Python package
 (\texttt{src/medfraud}), with automated tests for the panel rules, the features, the metrics, the training code and the
 report output.
 

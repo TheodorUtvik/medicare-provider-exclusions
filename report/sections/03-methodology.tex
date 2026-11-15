@@ -12,7 +12,7 @@ cross-validation \citep[sec.~5.1.3]{islp} would break this twice: it would train
 same provider, and the same exclusion, on both sides of the split. A rolling origin also lets a provider appear in
 both training and validation years, which is how the list would be used: an auditor knows a provider's earlier billing.
 What must not happen is that the same exclusion counts as a label on both sides, and the gap described below prevents
-that. The validation therefore used a \emph{rolling
+that. The validation therefore used a \emph{rolling %Reading this first paragraph gives me a headache. A rolling orirgin ALSO lets a privder appear in both trainnig... implying rollin originn is as bad as k-fodl. Then we go on to say validation therefore used rolling origin to prevent the gap
 origin} \citep{tashman_2000} (Figure~\ref{fig:timeline}): to validate on billing year $T$, a model was trained on billing years 2013 to
 $T-3$, with the training window expanding as $T$ moved forward. The window expands rather than slides because every
 year holds few positives, and dropping the early years would throw some of them away. One validation year with its
