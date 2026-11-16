@@ -96,7 +96,8 @@ preferred, and in the book's baseball-salary example a lasso predicted about as 
 
 \subsection{Class imbalance}
 With one positive in every \nOneInProviders{} rows, a model trained on the raw class balance is pushed towards
-predicting ``no'' for everyone \citep{he_garcia_2009}. Two standard remedies were combined. The first is undersampling: in the training years only, every
+predicting ``no'' for almost everyone \parencites[p.~1264]{he_garcia_2009}[p.~160]{dalpozzolo_2015}. Two standard
+remedies were combined \citep[pp.~1264, 1266]{he_garcia_2009}. The first is undersampling: in the training years only, every
 positive was kept together with a random 10\% of the negatives, which makes the training set smaller and the classes
 less lopsided. The validation and test years were never subsampled. The second is class weights, which make a mistake
 on a positive count more in the model's loss than a mistake on a negative, and which handle the imbalance that remains.
@@ -107,10 +108,11 @@ rows and on the subsample scored nearly the same on the validation years (\gls{p
 \subsamplePrAucSub{}, recall in the top 5\% \subsampleRecallAll{} and \subsampleRecallSub{}, mean of the three folds). The
 random forest was not fitted on all rows because of the fit time, so it was checked by keeping 5\% or 30\% of the negatives instead of
 10\% (Table~\ref{tab:forest-sensitivity}). Undersampling does shift the predicted probabilities upwards, because the model
-sees far fewer negatives than exist. For a model trained without class weights (here only gradient boosting), a predicted probability $p$ can be
-mapped back to the full-data scale with $p' = \beta p / (\beta p - p + 1)$, where $\beta = 0.1$ is the share of
-negatives kept \citep{dalpozzolo_2015}. The mapping is strictly increasing in $p$, so it leaves the order of the
-providers unchanged, and with it every ranking metric. The forest and the logistic regression also used class weights, which this formula does not describe.
+sees far fewer negatives than exist. For a model trained without class weights (here only gradient boosting), a
+probability $p_s$ predicted after undersampling can be mapped back to the full-data scale with
+$p' = \beta p_s / (\beta p_s - p_s + 1)$, where $\beta = 0.1$ is the share of negatives kept
+\citep[p.~161, eq.~9]{dalpozzolo_2015}. The mapping is strictly increasing in $p_s$, so it leaves the order of the
+providers unchanged, and with it every ranking metric \citep[p.~162]{dalpozzolo_2015}. The forest and the logistic regression also used class weights, which this formula does not describe.
 It matters only when the scores are read as probabilities, which the audit does not require, so no model's scores were
 mapped back or calibrated, and every metric in this report uses only their order.
 
