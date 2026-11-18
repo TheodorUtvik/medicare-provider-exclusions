@@ -95,11 +95,16 @@ provider's total payment fell by more than half in the billing year, and the lis
 They make up \shrinkPayCaughtShareForest{} of the forest's catches and \shrinkPayCaughtShareLogreg{} of the logistic regression's. For falls of more than half in the number of
 patients the gap was clear for the logistic regression (\shrinkBenesRecallLogreg{} against \shrinkBenesRestRecallLogreg{}) but not for the forest. Recall among the
 others was still well above the 5\% of a random list, but about half of what the lists catch may be providers whose billing had already collapsed, so the
-list is better read as a way to rank providers for review than as an early warning. Splitting recall by the years from the billing year to the exclusion
+list is better read as a way to rank providers for review than as an early warning.
+
+\paragraph{Timing.}
+Splitting recall by the years from the billing year to the exclusion
 (Section~\ref{sec:lag}) shows that the list is not limited to exclusions that followed almost at once, but it still
 cannot separate an early warning from an investigation that was already under way. Timing is a second limit: \gls{cms} publishes a billing year only about sixteen months after it ends, so a list
-built from year $t$ could be used from about the spring of $t+2$ (Section~\ref{sec:lag}). A third point concerns how a
-missing change is coded. The year-over-year features need the previous year, so for providers with no row that year they
+built from year $t$ could be used from about the spring of $t+2$ (Section~\ref{sec:lag}).
+
+\paragraph{How a missing change is coded.}
+The year-over-year features need the previous year, so for providers with no row that year they
 were filled in and marked with a missing-value flag. Because the panel starts in 2013, the flag is 1 for every 2013 row as
 well as for new or returning providers, so it mixes two meanings (Section~\ref{sec:data}). Giving the first panel year its own column, to
 separate the two, changed neither model's recall beyond the spread of random seeds, so the ranking does not depend on how the flag is coded.
