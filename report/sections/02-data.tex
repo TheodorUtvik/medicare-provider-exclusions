@@ -50,8 +50,7 @@ column of Table~\ref{tab:panel-by-year} and is tested in Section~\ref{sec:result
 
 The resulting panel has \nPanelRows{} provider-years and \nPositivesTotal{} positives from \nPositiveProviders{}
 providers (\nPositivesPerYearMin--\nPositivesPerYearMax{} per year; Table~\ref{tab:panel-by-year}). With
-\nPositivesAnyTotal{} positives for all exclusion reasons, the fraud label keeps less than half, but a more coherent
-target.
+\nPositivesAnyTotal{} positives for all exclusion reasons, the fraud label keeps less than half of them but gives a more coherent target.
 
 \input{tables/panel_by_year}
 
@@ -118,7 +117,7 @@ gradient boosting takes missing values as they are. The flag keeps the fact that
 carry information (a provider with no previous year is new or returning), and the median is not pulled by extreme
 values. The flag is also 1 for every row of 2013, so it stands for two things in training: the first panel year, and a
 new or returning provider. The first year makes up \shareFirstYearTrainMin--\shareFirstYearTrainMax{} of the training
-rows, depending on the fold (five folds, Section~\ref{sec:method}). Its share of positives (\posRateFirstYear) is close to that of 2014--2017
+rows, depending on the fold (three folds, Section~\ref{sec:method}). Its share of positives (\posRateFirstYear) is close to that of 2014--2017
 (\posRateLaterYears), so it does not shift the base rate. To see whether the two meanings behave alike, the validation years were scored again
 with a separate column for the first panel year, so that the flag meant only a new or returning provider. The logistic
 regression's recall in the top 5\% did not change in any fold, and the forest's changed by \firstYearFlagDiffFiveForest{} percentage points (the difference between two percentages)

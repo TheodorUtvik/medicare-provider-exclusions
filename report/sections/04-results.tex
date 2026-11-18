@@ -97,8 +97,7 @@ forest minus logistic regression was \lockboxDiffFiveForestLogreg{} points [\loc
 (\lockboxPrAucLiftLogreg{} against \lockboxPrAucLiftForest{}), but the intervals in Table~\ref{tab:lockbox} overlap
 widely, and \gls{prauc} lift is the unstable metric discussed in the validation results above, so it does not break the
 tie. Top-5\% recall (the mean of the two years) was lower than on the validation years by \lockboxDropForest{} points for the
-forest and \lockboxDropLogreg{} for the logistic regression, as expected after choosing settings on those years and
-inside the confidence intervals. The payment rule, which has no settings to tune, rose by \lockboxRiseRule{} points, so the
+forest and \lockboxDropLogreg{} for the logistic regression, as expected after choosing settings on those years; both drops are inside the confidence intervals. The payment rule, which has no settings to tune, rose by \lockboxRiseRule{} points, so the
 years themselves also differ.
 
 The two years differed more than the means suggest (Table~\ref{tab:lockbox-years}). The forest caught
@@ -214,9 +213,7 @@ A second timing limit is when the data arrive. \gls{cms} publishes a billing yea
 data appeared in the spring of 2025. A list built from billing year $t$ could therefore be used only from about the
 spring of $t+2$, when the exclusions one year after the billing year have already happened. Those were \lagPosOne{} of the
 test years' positives. The other \lagSharePositivesLate{} of the positives were excluded two or three years after the billing year, and the
-forest caught \lagRecallLateForest{} of them and the logistic regression \lagRecallLateLogreg{}, about as much as over all positives
-(Section~\ref{sec:slices}; pooled over the two test years, the forest caught \sliceRecallPooledForest{} and the logistic regression
-\sliceRecallPooledLogreg{}. These pooled figures weigh 2021, with more positives, more than the means of Table~\ref{tab:lockbox} do). The list's recall therefore does not rest on exclusions that would already be past when the
+forest caught \lagRecallLateForest{} of them and the logistic regression \lagRecallLateLogreg{}, about as much as over all positives, pooled over the two test years (Section~\ref{sec:slices}): the forest caught \sliceRecallPooledForest{} and the logistic regression \sliceRecallPooledLogreg{}. These pooled figures weigh 2021, which has more positives, more than the means of Table~\ref{tab:lockbox} do. The list's recall therefore does not rest on exclusions that would already be past when the
 data arrive. Some of the two-year exclusions also fall before that date: only \pubCutLagTwoLate{} of the \pubCutLagTwoTotal{} do not. Counting only the
 \pubCutPositives{} positives excluded on or after 1 May of $t+2$ (\pubCutShare{} of all), the forest caught \pubCutRecallForest{} and the logistic regression
 \pubCutRecallLogreg{}, so the recall that could have been acted on is about the same as over all positives.
