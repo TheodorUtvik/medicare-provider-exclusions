@@ -1,6 +1,6 @@
 # Glossary
 
-Every term, abbreviation and data column used in the project, in plain language. The same file is in the project wiki (Obsidian vault, `Semester Project/wiki/glossary.md`), so update both when a term is added. Column definitions are taken from the official CMS data dictionary (https://data.cms.gov/resources/medicare-physician-other-practitioners-by-provider-data-dictionary) and the OIG LEIE file, checked 2026-09-30.
+Every term, abbreviation and data column used in the project, in plain language. Column definitions are taken from the official CMS data dictionary (https://data.cms.gov/resources/medicare-physician-other-practitioners-by-provider-data-dictionary) and the OIG LEIE file, checked 2026-09-30.
 
 **Contents:** 1 US healthcare and Medicare · 2 Exclusions and fraud · 3 Data and files · 4 Project and method terms · 5 CMS columns · 6 LEIE columns
 

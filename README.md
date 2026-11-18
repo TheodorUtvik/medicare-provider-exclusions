@@ -10,8 +10,8 @@ An earlier idea, Kommune Debt Watch (Norwegian household debt from SSB), was exp
 because "same as last year" left too little for a model to add. Its notebook and SSB data were removed
 on 2026-09-30 and are in the git history (commit `8e39ac5`).
 
-Project notes, decisions and the course wiki live in the Obsidian vault
-(`~/Desktop/bi/bi-vault/Predictive Modelling/`), not here. This repo holds code and cached data only.
+This repo holds the code, the report source and the provenance records of the downloaded data. The
+downloaded files themselves are not committed (see Setup and `.gitignore`).
 
 ## Setup
 
