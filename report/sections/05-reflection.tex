@@ -1,8 +1,4 @@
 % !TEX root = ../main.tex
-% DRAFT written by Claude on 2026-11-02 from the decision log and notebooks 01-05, for Theodor to rewrite.
-% Revised by Claude on 2026-11-09 at Theodor's request so that every statement can be defended.
-% Revised by Claude on 2026-11-15 to answer Theodor's margin comments (answers and the commented copy are in the
-% side-session notes, comment-answers-reflection-to-end-2026-11-15.md); the comments were removed once answered.
 \section{Reflection and limitations}
 \label{sec:reflection}
 
@@ -14,8 +10,7 @@ ends with what I would do next and what I learned.
 \paragraph{What the label measures.}
 The model predicts exclusion by the \gls{oig}, not fraud. Fraud that is never detected, or detected more than three years
 after the billing year, counts as a negative, so the negatives contain an unknown number of fraudulent providers. This is a
-positive--unlabelled problem \citep{bekker_davis_2020}: the positives are known, but a negative only means that no exclusion was recorded. Of the providers excluded for fraud in 2021--2025 who had billed Part B earlier, about half
-had stopped billing four or more years before their exclusion (the data do not say why), so with a three-year window they never become positive. The consequence for evaluation is that every metric is measured against \emph{detected} fraud. A provider that
+positive--unlabelled problem \citep{bekker_davis_2020}: the positives are known, but a negative only means that no exclusion was recorded. Of the \funnelBilledNpis{} providers excluded for fraud in 2014--2025 who billed Part B in 2013--2022, \funnelStoppedEarly{} had stopped billing four or more years before their exclusion (the data do not say why), so with a three-year window they never become positive. The consequence for evaluation is that every metric is measured against \emph{detected} fraud. A provider that
 the model rightly flags but who is never excluded counts as a false positive, so the model gets no credit for finding fraud
 that was never detected. The reported recall is therefore a statement about finding providers the
 \gls{oig} will act on, which is also the use case.
@@ -89,8 +84,7 @@ regression now is a judgement made after the test years were seen, not a result 
 \paragraph{What the strongest signal means.}
 Providers already excluded in or before the billing year
 were removed (Section~\ref{sec:data}), so every row describes a provider who had not yet been excluded, and the prediction concerns an event still
-to come. That does not mean the provider was still unknown to investigators. In the logistic regression, for a given number
-of patients the year before, a fall in the number of patients raises the predicted risk (Section~\ref{sec:results}). There
+to come. That does not mean the provider was still unknown to investigators. In the logistic regression, for a given number of patients in the billing year, a provider who had more patients the year before (a fall) gets a higher predicted risk (Section~\ref{sec:results}). There
 are two explanations, and these data cannot separate them. The fall may be an early warning, part of the pattern that
 precedes fraud being detected, or it may be a consequence of an investigation already under way, such as suspended
 payments or a practice closing. Large falls tend to come close to the exclusion: among the positive rows from 2014--2020

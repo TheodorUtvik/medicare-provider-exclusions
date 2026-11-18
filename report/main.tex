@@ -1,6 +1,6 @@
 % MST0052 semester project report. Written in VS Code (LaTeX Workshop builds with tectonic on save).
 % figures/ and tables/ are written by the notebooks in the code repo: don't edit them by hand.
-% Formatting comes from bi-report.sty, a copy of the template in bi-vault/Templates/bi-latex/.
+% Formatting comes from bi-report.sty (BI's formal requirements for written work).
 \documentclass[11pt]{article}
 
 \usepackage{amsmath}
@@ -22,12 +22,11 @@
 \input{abbreviations.tex}
 
 % ---- Cover ----
-% TODO (Theodor): final title»
+
 \title{Predicting Medicare Provider Exclusions from Part B Billing Data}
 \course{MST0052}{Predictive Modelling with Machine Learning}
-% TODO (Theodor): programme, e.g. \programme{MSc in Business Analytics}
+\programme{MSc in Business Data Science for Business}
 \semester{Fall 2026}
-% TODO (Theodor): candidate number
 \candidate{2612077}
 \author{}  % your name; only shown without [anonymous]
 \date{\today}
@@ -37,7 +36,9 @@
 \maketitle
 
 \input{sections/00-abstract}
+\clearpage
 
+\setcounter{tocdepth}{2}  % chapters and subsections only, not the run-in paragraph heads
 \tableofcontents
 \clearpage
 \printabbreviations  % from abbreviations.tex

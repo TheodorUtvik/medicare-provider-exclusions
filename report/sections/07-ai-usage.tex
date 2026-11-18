@@ -1,12 +1,4 @@
 % !TEX root = ../main.tex
-% Drafted by Claude on 2026-11-09 at Theodor's request. Theodor: every sentence must be true on the day you submit,
-% in particular the one saying you revised the text. Add any other AI tool you used.
-% Revised by Claude on 2026-11-15 after Theodor's comments (model names, project wiki).
-% TODO (Theodor) before submission:
-%  1. Add the ChatGPT and Gemini model versions only if you can confirm them in the model picker, and make sure every
-%     model that graded a draft is named (including the one behind the A 92 review).
-%  2. The decision log is the vault's wiki/decisions.md. Fill the two empty "I chose" entries (lines 79 and 147), log the
-%     14-15 Nov checks, and read the log, so that "which I reviewed" below is true.
 \section*{AI usage statement}
 \addcontentsline{toc}{section}{AI usage statement}
 
@@ -15,19 +7,15 @@ lecturer's instruction, all code was written by the AI: the data pipeline, the n
 figures. The AI also drafted and revised text for this report, proposed options at each stage and explained methods when
 I asked. It also kept a project wiki with the plan, a glossary and the decision log, which I used to track the project.
 
-I also gave a draft of the report, with the course's grading criteria, to ChatGPT (OpenAI) and later to Gemini (Google)
-and asked each to grade it as an examiner would. I went through their points one by one, with Claude Code checking each against the report,
+I also gave a draft of the report, with the course's grading criteria, to ChatGPT (OpenAI, model GPT 6 Sol) and later to Gemini (Google, model Gemini Argon 4), and asked each to grade it as an examiner would. I went through their points one by one, with Claude Code checking each against the report,
 the code and the sources, and I decided which to act on. Several points led to changes in the wording of the report and
 to the additional checks listed in Section~\ref{sec:repro}.
 
 I made the design decisions, including the data sets, the label definition, the validation design and the final models;
-the AI recorded them in a decision log, which I reviewed. Some of these decisions accepted a recommendation from the AI;
-others changed it. I reviewed the outputs, interpreted the results and revised the text, and I am responsible for
-everything in this report.
+the AI recorded them in a decision log. Some of these decisions accepted a recommendation from the AI;
+others changed it. I read the whole report, commented on it, decided what stayed, and the AI revised the text to answer them. I reviewed the outputs and interpreted the results, and I am responsible for everything in this report.
 
 AI output was checked in several ways. Automated tests cover the panel rules, the features and the metrics, and a
 leakage audit is built into the panel notebook. The test-year results were saved to a record that later runs had to
 reproduce. Numbers in the text come directly from the notebooks. The number of bootstrap replicates, which the AI first set
-without testing it, was examined in a separate check and then changed (Section~\ref{sec:method}). Before submission
-the statements in the report were audited against the notebooks and the cited sources, and those that could not be
-supported were reworded or removed.
+without testing it, was examined in a separate check and then changed (Section~\ref{sec:method}). Before submission Claude Code audited the statements in the report against the notebooks and the cited sources, and those that could not be supported were reworded or removed.

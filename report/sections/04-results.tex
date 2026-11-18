@@ -1,11 +1,9 @@
 % !TEX root = ../main.tex
-% DRAFT written by Claude on 2026-11-02 from notebooks 03-05, for Theodor to rewrite in his own words.
-% Every number is a macro from tables/numbers.tex. Sections 4.4-4.6 drafted from notebook 06 on 2026-11-02.
-% Revised by Claude on 2026-11-04 at Theodor's request: past tense for results, validation/test wording, APA captions.
-% Revised by Claude on 2026-11-09 at Theodor's request so that every statement can be defended.
+% Every number is a macro from tables/numbers.tex.
 \section{Results}
 \label{sec:results}
 
+\FloatBarrier
 \subsection{Model development on the validation years}
 On the validation years 2018--2020 the peer-percentile rule, ranking providers by payment per patient against their
 specialty, caught \recallTopFivePctRulePayment{} [\recallTopFivePctRulePaymentLo, \recallTopFivePctRulePaymentHi] of
@@ -43,6 +41,7 @@ with \nPositivesValMin--\nPositivesValMax{} positives per validation year, one p
 forest with other seeds gave \forestSeedRecallFiveMin--\forestSeedRecallFiveMax{} in the top 5\%, against a \gls{prauc} lift of
 \forestSeedPrAucMin--\forestSeedPrAucMax. The comparison below therefore leads with recall.
 
+\FloatBarrier
 \subsection{Model choice and sensitivity}
 The three families could not be separated statistically, so the choice rested on point estimates and robustness. The
 random forest was the model named before the test years were opened, though none of its leads was statistically clear: it had the highest recall in the top 5\% and top 1\%, a higher
@@ -60,6 +59,7 @@ be told apart from the chosen setting; for the number of trees this is expected,
 
 \input{tables/forest_sensitivity}
 
+\FloatBarrier
 \subsection{Robustness to the label definition}
 The fraud label could have been defined differently (Section~\ref{sec:data}). The frozen settings of the forest and of the logistic regression were retrained and scored on the
 validation years under four other definitions (Table~\ref{tab:robustness}): any exclusion reason instead of fraud types
@@ -75,12 +75,12 @@ main-label recall was \robustMainRecallFiveLogreg): \robustAllReasonsRecallFiveL
 \robustWindowFiveRecallFiveLogreg{} with a 5-year window. The row without the late-excluded providers is a weak test of
 cleaner negatives: it removed only \dropLateFitRowsMin--\dropLateFitRowsMax{} of the rows each model was fitted on (at most
 \dropLateFitShareMax{} of them), because most of the removed rows were not in the 10\% sample of negatives anyway. The
-logistic regression, whose strong penalty cannot react to so few rows, did not move, and the forest's change is about the
-size that refitting with other random seeds gives (Table~\ref{tab:forest-sensitivity}). A different label also changes how many providers are positive, so recall is
+logistic regression, whose strong penalty cannot react to so few rows, did not move, and the forest's change is small, though a little larger than the shifts that refitting with other random seeds gives (Table~\ref{tab:forest-sensitivity}). A different label also changes how many providers are positive, so recall is
 not strictly comparable between rows, but the logistic regression's fall with any exclusion reason is larger than the forest's.
 
 \input{tables/robustness}
 
+\FloatBarrier
 \subsection{Final evaluation on the test years}
 The frozen models were then scored on 2021 and 2022, years that played no part in any choice of features, settings or 
 model (Table~\ref{tab:lockbox}, Figure~\ref{fig:lockbox}). The random forest caught \lockboxRecallFiveForestDec{}
@@ -133,6 +133,7 @@ fell in every slice of the list below it (0.1--1\%, 1--5\% and so on), to \bandB
 The scores themselves are not probabilities, because class weights and the undersampling of negatives shift them, so
 only the order of the providers should be used.
 
+\FloatBarrier
 \subsection{What drives the ranking}
 Permutation importance \citep{breiman_2001} measures how much a model relies on a feature. The feature's values were shuffled across the
 providers of the test years, which breaks their link to the label but keeps their distribution, and the drop in top-5\%
@@ -160,7 +161,9 @@ The importances varied by several points between repeats, so only the order of t
   show the spread across repeats and years.}
 \end{figure}
 
+\FloatBarrier
 \subsection{Where the model fails, and fairness}
+\label{sec:slices}
 The lists of the forest and of the logistic regression for the test years were split by specialty, state, rural or urban location (\gls{ruca} codes),
 individual or organisation, and the share of low-income (dual-eligible) patients (Table~\ref{tab:slices}). Positives are counted as provider-years: a provider whose
 later exclusion makes its rows in both test years positive counts twice, so the \nPositiveProviderYearsTest{} positives of the two test years
@@ -192,6 +195,7 @@ which groups they miss (the rural gap is absent for the logistic regression, and
 size are not a fixed property of the list.
 \input{tables/fairness_slices}
 
+\FloatBarrier
 \subsection{How early the list warns}
 \label{sec:lag}
 The label counts an exclusion one, two or three years after the billing year. To see whether the list mainly finds
@@ -211,7 +215,7 @@ data appeared in the spring of 2025. A list built from billing year $t$ could th
 spring of $t+2$, when the exclusions one year after the billing year have already happened. Those were \lagPosOne{} of the
 test years' positives. The other \lagSharePositivesLate{} of the positives were excluded two or three years after the billing year, and the
 forest caught \lagRecallLateForest{} of them and the logistic regression \lagRecallLateLogreg{}, about as much as over all positives
-(Section~\ref{sec:results}; pooled over the two test years, the forest caught \sliceRecallPooledForest{} and the logistic regression
+(Section~\ref{sec:slices}; pooled over the two test years, the forest caught \sliceRecallPooledForest{} and the logistic regression
 \sliceRecallPooledLogreg{}. These pooled figures weigh 2021, with more positives, more than the means of Table~\ref{tab:lockbox} do). The list's recall therefore does not rest on exclusions that would already be past when the
 data arrive. Some of the two-year exclusions also fall before that date: only \pubCutLagTwoLate{} of the \pubCutLagTwoTotal{} do not. Counting only the
 \pubCutPositives{} positives excluded on or after 1 May of $t+2$ (\pubCutShare{} of all), the forest caught \pubCutRecallForest{} and the logistic regression

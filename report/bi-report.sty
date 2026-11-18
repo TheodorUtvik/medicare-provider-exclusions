@@ -3,7 +3,7 @@
 %   A4, 2.5 cm margins, 1.5 line spacing, Calibri 11 pt body text, larger headings, APA 7 references.
 % APA 7 is followed for paragraphs, headings, figures and tables; BI's page rules win over APA's.
 %
-% Master copy: bi-vault/Templates/bi-latex/. Copy it next to main.tex in each assignment.
+% Copy it next to main.tex in each assignment.
 % Needs XeTeX (tectonic) and biber 2.17, the version that matches tectonic's biblatex 3.17.
 %
 % Load it LAST in the preamble: it loads biblatex and hyperref, which want to come after other packages.
@@ -22,14 +22,20 @@
 % ---- Page: A4, 2.5 cm on all four sides ---------------------------------------------------------
 \RequirePackage[a4paper, margin=2.5cm]{geometry}
 
-% ---- Font: Calibri 11 pt (use \documentclass[11pt]{article}) ---------------------------------
-% Falls back to Carlito, which has the same letter widths as Calibri and ships with tectonic.
+% ---- Font: Calibri-compatible Carlito 11 pt (use \documentclass[11pt]{article}) --------------
+% Use the project-bundled Carlito files so the build does not depend on fonts installed on one
+% computer. Carlito is metric-compatible with Calibri and is distributed under the SIL OFL.
 \RequirePackage{fontspec}
-\IfFontExistsTF{Calibri}
-  {\setmainfont{Calibri}}
-  {\setmainfont{Carlito}[Extension=.ttf, UprightFont=*-Regular, BoldFont=*-Bold,
-                         ItalicFont=*-Italic, BoldItalicFont=*-BoldItalic]
-   \PackageWarningNoLine{bi-report}{Calibri not found, using Carlito instead}}
+\IfFileExists{report/fonts/carlito/Carlito-Regular.ttf}
+  {\setmainfont{Carlito}[Path=report/fonts/carlito/, Extension=.ttf,
+                          UprightFont=*-Regular, BoldFont=*-Bold,
+                          ItalicFont=*-Italic, BoldItalicFont=*-BoldItalic]}
+  {\IfFileExists{fonts/carlito/Carlito-Regular.ttf}
+    {\setmainfont{Carlito}[Path=fonts/carlito/, Extension=.ttf,
+                           UprightFont=*-Regular, BoldFont=*-Bold,
+                           ItalicFont=*-Italic, BoldItalicFont=*-BoldItalic]}
+    {\PackageError{bi-report}{Bundled Carlito font files not found}
+      {Keep the fonts/carlito directory beside bi-report.sty.}}}
 \RequirePackage{microtype}
 \RequirePackage[british]{babel}
 \RequirePackage{csquotes}
