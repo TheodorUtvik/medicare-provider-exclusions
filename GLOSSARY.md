@@ -63,7 +63,7 @@ Every term, abbreviation and data column used in the project, in plain language.
 | **Monthly supplements** | OIG's monthly files of new exclusions and reinstatements. Only the last 12 months are archived. |
 | **Common fraud schemes** | Billing for services not provided; upcoding (billing a more expensive code than what was done); unbundling (billing parts separately to get more); medically unnecessary services; kickbacks (paying for referrals). |
 
-**Exclusion codes** (descriptions from OIG's exclusion authorities page; the notebook's starting `FRAUD_TYPES` is marked ✱, and it is Theodor's decision):
+**Exclusion codes** (descriptions from OIG's exclusion authorities page; the codes in `FRAUD_TYPES` are marked ✱):
 
 | Code | Meaning |
 |---|---|
@@ -112,7 +112,7 @@ Every term, abbreviation and data column used in the project, in plain language.
 | **Provider-year** | One row: one provider (NPI) in one billing year. Our unit of prediction. |
 | **Panel** | The table of all provider-years 2013-2022 with features and labels (built in notebook 02: 10,972,714 rows). |
 | **Positive / label** | A provider-year is positive if the provider billed in year *t* and was first excluded, for a reason in `FRAUD_TYPES`, in years *t*+1 to *t*+3. |
-| **`FRAUD_TYPES`** | The set of exclusion codes counted as fraud (see section 2). Theodor's decision. |
+| **`FRAUD_TYPES`** | The set of exclusion codes counted as fraud (see section 2). |
 | **Follow-up window** | How many years after the billing year an exclusion still counts (default 3). |
 | **Base rate** | Share of positives, about 1 in 8,000 provider-years (varies by year). A model guessing at random finds positives at this rate. |
 | **Peer percentile** | Where a provider ranks among others of the same specialty in the same year (e.g. top 1% on payment per patient). The domain baseline. |

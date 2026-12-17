@@ -1,6 +1,6 @@
 """The modelling panel: one row per provider (NPI) and billing year, with the label.
 
-Every design choice here was decided by Theodor on 2026-10-11 and is logged in the wiki's decisions.md:
+Every design choice here was fixed before any modelling:
 - label: excluded for a FRAUD_TYPES reason within WINDOW_YEARS after the billing year (all reasons only as a
   robustness label);
 - providers excluded before or during the billing year are dropped;
@@ -32,7 +32,7 @@ WINDOW_YEARS = 3
 GAP_YEARS = 3                 # train on billing years <= T - GAP_YEARS to test year T
 FIRST_YEAR = 2013             # expanding window: training always starts here
 DEV_TEST_YEARS = (2018, 2019, 2020)
-LOCKBOX_YEARS = (2021, 2022)  # opened once, in week 45
+LOCKBOX_YEARS = (2021, 2022)  # opened once, for the final evaluation (notebook 05)
 PANEL_YEARS = range(FIRST_YEAR, max(LOCKBOX_YEARS) + 1)
 
 # Personal data, never loaded into the panel: names, street address, city, ZIP code, and credentials

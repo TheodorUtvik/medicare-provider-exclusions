@@ -8,7 +8,7 @@ data/raw/*.csv
 data/raw/*.part
 data/processed/
 
-# LaTeX build output and the Overleaf upload bundle
+# LaTeX build output
 report/*.aux
 report/*.log
 report/*.out
@@ -19,4 +19,10 @@ report/*.fls
 report/*.fdb_latexmk
 report/*.synctex.gz
 report/main.pdf
-report_upload.zip
+
+# Local editor and tool settings
+.vscode/
+.claude/
+.pytest_cache/
+report/bi-report.sty
+report/bi-logo.png

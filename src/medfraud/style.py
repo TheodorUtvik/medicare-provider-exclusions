@@ -1,6 +1,6 @@
 """The project's plot style, shared by all notebooks (notebook 01 sets its own, older copy).
 
-Sized for the report (bi-report.sty): text width 16 cm = 6.3 in, body font Calibri 11 pt. Figures use Calibri
+Sized for the report (report-style.sty): text width 16 cm = 6.3 in, body font Calibri 11 pt. Figures use Calibri
 (or Carlito, its metric-compatible free twin, or another sans font if neither is installed) at 9 pt, so a figure
 included with width=\\linewidth is printed at 1:1 and its text sits just below the body text.
 """

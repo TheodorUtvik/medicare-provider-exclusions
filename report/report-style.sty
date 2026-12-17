@@ -1,21 +1,14 @@
-% bi-report.sty: BI Norwegian Business School's formal requirements for written work
-% (BI portal, "Formal requirements & templates", revised September 2025):
-%   A4, 2.5 cm margins, 1.5 line spacing, Calibri 11 pt body text, larger headings, APA 7 references.
-% APA 7 is followed for paragraphs, headings, figures and tables; BI's page rules win over APA's.
+% report-style.sty: page and typography rules for the report.
+%   A4, 2.5 cm margins, 1.5 line spacing, Calibri-compatible Carlito 11 pt body text, larger headings,
+%   APA 7 references, captions and tables.
 %
-% Copy it next to main.tex in each assignment.
 % Needs XeTeX (tectonic) and biber 2.17, the version that matches tectonic's biblatex 3.17.
 %
 % Load it LAST in the preamble: it loads biblatex and hyperref, which want to come after other packages.
-%   \usepackage{bi-report}              cover shows the author's name
-%   \usepackage[anonymous]{bi-report}   cover shows the candidate number only (anonymous exams)
+%   \usepackage{report-style}
 
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{bi-report}[2026/11/02 v1.0 BI formal requirements]
-
-\newif\ifbi@anonymous
-\DeclareOption{anonymous}{\bi@anonymoustrue}
-\ProcessOptions\relax
+\ProvidesPackage{report-style}[2026/12/17 v1.0 report layout]
 
 \RequirePackage{etoolbox}
 
@@ -34,8 +27,8 @@
     {\setmainfont{Carlito}[Path=fonts/carlito/, Extension=.ttf,
                            UprightFont=*-Regular, BoldFont=*-Bold,
                            ItalicFont=*-Italic, BoldItalicFont=*-BoldItalic]}
-    {\PackageError{bi-report}{Bundled Carlito font files not found}
-      {Keep the fonts/carlito directory beside bi-report.sty.}}}
+    {\PackageError{report-style}{Bundled Carlito font files not found}
+      {Keep the fonts/carlito directory beside report-style.sty.}}}
 \RequirePackage{microtype}
 \RequirePackage[british]{babel}
 \RequirePackage{csquotes}
@@ -59,7 +52,7 @@
 % (XeTeX can't use microtype's font expansion for this)
 \setlength{\emergencystretch}{1.5em}
 
-% ---- Headings: numbered, bold, larger than the body (BI), APA-like levels ----------------------
+% ---- Headings: numbered, bold, larger than the body APA-like levels ----------------------
 % Level 1-2 bold, level 3 bold italic, \paragraph a bold run-in heading.
 \RequirePackage{titlesec}
 \titleformat{\section}{\normalfont\Large\bfseries\setstretch{1}}{\thesection}{0.6em}{}
@@ -95,26 +88,9 @@
 \urlstyle{same}
 
 % ---- Cover page --------------------------------------------------------------------------------
-% Set the fields in the preamble; any field left out is skipped on the cover.
-\newcommand{\bi@subtitle}{}
-\newcommand{\bi@coursecode}{}
-\newcommand{\bi@coursename}{}
-\newcommand{\bi@programme}{}
-\newcommand{\bi@semester}{}
-\newcommand{\bi@candidate}{}
-\newcommand{\bi@logo}{bi-logo}
-\newcommand{\subtitle}[1]{\renewcommand{\bi@subtitle}{#1}}
-\newcommand{\course}[2]{\renewcommand{\bi@coursecode}{#1}\renewcommand{\bi@coursename}{#2}}
-\newcommand{\programme}[1]{\renewcommand{\bi@programme}{#1}}
-\newcommand{\semester}[1]{\renewcommand{\bi@semester}{#1}}
-\newcommand{\candidate}[1]{\renewcommand{\bi@candidate}{#1}}
-\newcommand{\logo}[1]{\renewcommand{\bi@logo}{#1}}  % file name without extension
-
-% The logo is optional: bi-logo.pdf (or .png/.jpg) next to main.tex; without it the cover has none.
-\newcommand{\bi@printlogo}{%
-  \IfFileExists{\bi@logo.pdf}{\includegraphics[height=2.2cm]{\bi@logo.pdf}}{%
-  \IfFileExists{\bi@logo.png}{\includegraphics[height=2.2cm]{\bi@logo.png}}{%
-  \IfFileExists{\bi@logo.jpg}{\includegraphics[height=2.2cm]{\bi@logo.jpg}}{}}}}
+% Title, optional subtitle, author and date. Set \title, \author and \date as usual; \subtitle is optional.
+\newcommand{\rs@subtitle}{}
+\newcommand{\subtitle}[1]{\renewcommand{\rs@subtitle}{#1}}
 
 % The cover has no page number; the page after it is page 1. No PDF page anchor on the cover,
 % or hyperref sees two pages numbered 1.
@@ -122,31 +98,20 @@
   \hypersetup{pageanchor=false}%
   \begin{titlepage}
     \setstretch{1}\raggedright
-    \bi@printlogo\par
     \vspace*{0.22\textheight}
     {\fontsize{24}{30}\selectfont\bfseries\@title\par}
-    \ifdefempty{\bi@subtitle}{}{\vspace{0.8em}{\Large\bi@subtitle\par}}
+    \ifdefempty{\rs@subtitle}{}{\vspace{0.8em}{\Large\rs@subtitle\par}}
     \vfill
     {\large
-      \ifbi@anonymous
-        \ifdefempty{\bi@candidate}{}{Candidate number: \bi@candidate\par}
-      \else
-        \@author\par
-      \fi
-      \vspace{1.5em}
-      \ifdefempty{\bi@coursecode}{}{\textbf{\bi@coursecode}\ \bi@coursename\par}
-      \ifdefempty{\bi@programme}{}{\bi@programme\par}
-      BI Norwegian Business School\ifdefempty{\bi@semester}{}{, \bi@semester}\par
+      \@author\par
       \@date\par}
   \end{titlepage}%
   \hypersetup{pageanchor=true}}
 
 % ---- Links and PDF metadata --------------------------------------------------------------------
-% For anonymous submissions the author's name is kept out of the PDF metadata too.
 \RequirePackage[hidelinks]{hyperref}
 \AtBeginDocument{%
-  \hypersetup{pdftitle={\@title}}%
-  \ifbi@anonymous\hypersetup{pdfauthor={}}\else\hypersetup{pdfauthor={\@author}}\fi}
+  \hypersetup{pdftitle={\@title}, pdfauthor={\@author}}}
 
 % ---- Abbreviations -----------------------------------------------------------------------------
 % Define each once in the preamble, in the order the list should show them (alphabetical):

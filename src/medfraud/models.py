@@ -1,4 +1,4 @@
-"""The frozen models (decided and frozen 2026-10-25, decisions.md "Final (headline) model").
+"""The frozen models (chosen and frozen on 2026-10-25, before the lockbox was opened).
 
 Headline: random forest, tuned in notebook 04 and checked in notebook 04c. Benchmark: logistic regression, tuned in
 notebook 04. Both use MODEL_FEATURES plus the specialty one-hot, and are trained on all positives and 10% of the

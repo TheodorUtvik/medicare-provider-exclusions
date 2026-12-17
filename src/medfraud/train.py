@@ -1,6 +1,6 @@
 """Training helpers: negative subsampling and the matching probability correction.
 
-Imbalance strategy (decided 2026-10-19, decisions.md): in the training years only, keep every positive and a random
+Imbalance strategy: in the training years only, keep every positive and a random
 share of the negatives (RATE). Test years are never subsampled. Uniform subsampling of negatives barely changes the
 order of a ranking, but it raises predicted probabilities; `correct_probability` undoes that (Dal Pozzolo et al.
 2015), which matters for the calibration check, not for the ranking metrics.
